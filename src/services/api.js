@@ -25,28 +25,44 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config
+    const authRequestWithoutRefresh = /^\/auth\/(login|register|forgot-password|reset-password)(\?|$)/.test(
+      originalRequest?.url || ''
+    )
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true
-
-      try {
-        const refreshToken = localStorage.getItem('refreshToken')
-        const { data } = await axios.post(`${API_BASE_URL}/auth/refresh`, {
-          refresh_token: refreshToken
-        })
-
-        localStorage.setItem('accessToken', data.access_token)
-        originalRequest.headers.Authorization = `Bearer ${data.access_token}`
-
-        return api(originalRequest)
-      } catch (refreshError) {
-        localStorage.clear()
-        window.location.href = '/login'
-        return Promise.reject(refreshError)
-      }
+    if (
+      error.response?.status !== 401 ||
+      !originalRequest ||
+      originalRequest._retry ||
+      authRequestWithoutRefresh
+    ) {
+      return Promise.reject(error)
     }
 
-    return Promise.reject(error)
+    originalRequest._retry = true
+    const refreshToken = localStorage.getItem('refreshToken')
+
+    if (!refreshToken) {
+      localStorage.removeItem('accessToken')
+      localStorage.removeItem('refreshToken')
+      window.location.href = '/login'
+      return Promise.reject(error)
+    }
+
+    try {
+      const { data } = await axios.post(`${API_BASE_URL}/auth/refresh`, {
+        refresh_token: refreshToken,
+      })
+
+      localStorage.setItem('accessToken', data.access_token)
+      originalRequest.headers.Authorization = `Bearer ${data.access_token}`
+
+      return api(originalRequest)
+    } catch (refreshError) {
+      localStorage.removeItem('accessToken')
+      localStorage.removeItem('refreshToken')
+      window.location.href = '/login'
+      return Promise.reject(refreshError)
+    }
   }
 )
 

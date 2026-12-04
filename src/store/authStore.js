@@ -28,7 +28,8 @@ const useAuthStore = create((set) => ({
     } catch (error) {
       console.error('Logout error:', error)
     }
-    localStorage.clear()
+    localStorage.removeItem('accessToken')
+    localStorage.removeItem('refreshToken')
     set({ user: null, isAuthenticated: false })
   },
 
@@ -37,7 +38,8 @@ const useAuthStore = create((set) => ({
       const { data } = await authAPI.getMe()
       set({ user: data, isAuthenticated: true, isLoading: false })
     } catch (error) {
-      localStorage.clear()
+      localStorage.removeItem('accessToken')
+      localStorage.removeItem('refreshToken')
       set({ user: null, isAuthenticated: false, isLoading: false })
     }
   },
