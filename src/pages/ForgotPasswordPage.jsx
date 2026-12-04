@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { authAPI } from '../services/api'
 import { AuthShell } from '../components/AppShell'
@@ -15,7 +15,6 @@ const ForgotPasswordPage = () => {
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
-  const navigate = useNavigate()
 
   const handleSubmit = async (event) => {
     event.preventDefault()

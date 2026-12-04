@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Trophy, Medal, TrendingUp, Crown } from 'lucide-react'
+import { Medal, TrendingUp, Crown } from 'lucide-react'
 import toast from 'react-hot-toast'
 import useAuthStore from '../store/authStore'
 import { gamificationAPI } from '../services/api'
@@ -93,7 +93,7 @@ const LeaderboardPage = () => {
           
           <div className="absolute top-20 right-10 w-96 h-96 bg-[var(--brand-orange)] rounded-full mix-blend-screen filter blur-[120px] opacity-5 pointer-events-none"></div>
 
-          {leaderboard.map((entry, index) => {
+          {leaderboard.map((entry) => {
             const rankStyle = getRankStyle(entry.rank)
             const isCurrentUser = entry.user_id === user?.id
 

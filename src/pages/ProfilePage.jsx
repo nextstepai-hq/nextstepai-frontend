@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { User, Award, Zap, Calendar, Trophy, Star, Upload, Trash2, Camera } from 'lucide-react'
+import { Award, Zap, Calendar, Trophy, Star, Trash2, Camera } from 'lucide-react'
 import toast from 'react-hot-toast'
 import useAuthStore from '../store/authStore'
 import { gamificationAPI, profileAPI } from '../services/api'

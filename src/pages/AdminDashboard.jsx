@@ -59,7 +59,6 @@ const AdminDashboard = () => {
       fetchQuizzes()
     }
     // Filter changes are loaded by explicit controls; permissions are fixed for this mounted session.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role])
 
   const fetchCourses = async (filters = {}) => {

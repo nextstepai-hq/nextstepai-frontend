@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Search, BookOpen, Clock, Tag, ChevronRight, PlayCircle } from 'lucide-react';
+import { Search, BookOpen, Clock, Tag, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { courseService } from '../services/courseApi';
 import toast from 'react-hot-toast';

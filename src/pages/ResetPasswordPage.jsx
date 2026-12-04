@@ -14,8 +14,8 @@ const ResetPasswordPage = () => {
   })
 
   const [searchParams] = useSearchParams()
-  const [email, setEmail] = useState(searchParams.get('email') || '')
-  const [token, setToken] = useState(searchParams.get('token') || '')
+  const [email] = useState(searchParams.get('email') || '')
+  const [token] = useState(searchParams.get('token') || '')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)

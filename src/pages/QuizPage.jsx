@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HelpCircle, CheckCircle, XCircle, ArrowRight, Award, RotateCcw } from 'lucide-react';
@@ -8,8 +8,8 @@ import toast from 'react-hot-toast';
 const QuizPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  // Expecting location.state to have { video_title, skill_name, video_id }
-  const { video_title, skill_name, video_id } = location.state || {};
+  // Expecting location.state to have { video_title, skill_name }
+  const { video_title, skill_name } = location.state || {};
 
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -75,15 +75,6 @@ const QuizPage = () => {
       const score = answers.filter(a => a.isCorrect).length;
       const passed = score >= Math.ceil(questions.length * 0.7); // 70% to pass
       
-      const payload = {
-        video_id,
-        skill_name,
-        score,
-        total: questions.length,
-        passed,
-        answers: answers.map(a => ({ question: a.question, answer: a.selected }))
-      };
-
       // In a real app we'd post this to save progress
       // await quizAPI.submit(payload);
 

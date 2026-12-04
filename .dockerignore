@@ -11,7 +11,8 @@ npm-debug.log
 dist
 build
 coverage
-.env.example
+.env
+.env.*
+!.env.example
 README.md
-package-lock.json
 .gitattributes

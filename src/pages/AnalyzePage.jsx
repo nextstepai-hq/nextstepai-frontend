@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Upload, FileText, Briefcase, Sparkles, AlertCircle, ArrowRight, FileCheck, Target } from 'lucide-react'
+import { Upload, Briefcase, Sparkles, AlertCircle, ArrowRight, FileCheck, Target } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { skillGapAPI, roadmapAPI } from '../services/api'
 import { LoadingScreen, PageContainer, PageIntro, SectionCard } from '../components/AppShell'
