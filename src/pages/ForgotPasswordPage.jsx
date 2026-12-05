@@ -23,7 +23,7 @@ const ForgotPasswordPage = () => {
     try {
       await authAPI.forgotPassword(email)
       setSent(true)
-      toast.success('If an account exists, a reset link has been sent to your email.')
+      toast.success('If an account exists, reset instructions will arrive shortly.')
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to send reset link.')
     } finally {
@@ -54,7 +54,7 @@ const ForgotPasswordPage = () => {
           </div>
           <h2 className="text-lg font-semibold text-[var(--text-primary)]">Check your email</h2>
           <p className="text-sm text-[var(--text-secondary)]">
-            We’ve sent a password reset link to <strong>{email}</strong>. It expires in 60 minutes.
+            If an account exists for <strong>{email}</strong>, reset instructions will arrive shortly. Check your spam folder too.
           </p>
           <Link to="/login" className="btn-primary w-full justify-center py-3">
             Go to sign in
