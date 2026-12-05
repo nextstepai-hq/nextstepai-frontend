@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { CheckCircle, Circle, Play, HelpCircle, Lock, RefreshCw, Briefcase, ClipboardCheck } from 'lucide-react'
@@ -32,6 +32,7 @@ const RoadmapDetailPage = () => {
   const [loading, setLoading] = useState(true)
   const [showQuizModal, setShowQuizModal] = useState(false)
   const [taskForms, setTaskForms] = useState({})
+  const learningResourcesRef = useRef(null)
 
   useDocumentMeta({
     title: roadmap ? `${roadmap.target_role} | NextStep AI` : 'Roadmap Detail | NextStep AI',
@@ -42,6 +43,12 @@ const RoadmapDetailPage = () => {
   useEffect(() => {
     fetchRoadmap()
   }, [id])
+
+  useEffect(() => {
+    if (selectedNode && window.matchMedia('(max-width: 1279px)').matches) {
+      learningResourcesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [selectedNode])
 
   const fetchRoadmap = async () => {
     try {
@@ -186,7 +193,7 @@ const RoadmapDetailPage = () => {
       />
 
       <div className="grid gap-4 sm:gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-        <div className="min-w-0 space-y-4">
+        <div className="order-2 min-w-0 space-y-4 xl:order-1">
           {(roadmap.nodes || []).map((node, index) => {
             const nodeProgress = progressByNode.get(String(node.id))
             const isCompleted = nodeProgress?.status === 'completed'
@@ -249,7 +256,7 @@ const RoadmapDetailPage = () => {
           })}
         </div>
 
-        <div>
+        <div ref={learningResourcesRef} className="order-1 min-w-0 scroll-mt-24 xl:order-2">
           <SectionCard className="xl:sticky xl:top-24">
             <div className="mb-5 flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--brand-sky)] text-[var(--brand-charcoal)]">
