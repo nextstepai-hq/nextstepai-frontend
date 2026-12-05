@@ -185,8 +185,8 @@ const RoadmapDetailPage = () => {
         actions={<LanguageSwitcher />}
       />
 
-      <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-        <div className="space-y-4">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-[1.2fr_0.8fr]">
+        <div className="min-w-0 space-y-4">
           {(roadmap.nodes || []).map((node, index) => {
             const nodeProgress = progressByNode.get(String(node.id))
             const isCompleted = nodeProgress?.status === 'completed'
@@ -200,8 +200,8 @@ const RoadmapDetailPage = () => {
                 <SectionCard
                   className={`${selectedNode?.id === node.id ? 'border-[var(--brand-blue)]' : ''} ${isLocked ? 'opacity-70' : ''}`}
                 >
-                  <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div className="flex gap-4">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex min-w-0 gap-3 sm:gap-4">
                       <div className="mt-1">
                         {isLocked ? (
                           <Lock className="text-[var(--text-muted)]" size={22} />
@@ -214,7 +214,7 @@ const RoadmapDetailPage = () => {
 
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-lg font-bold">{node.skill_name || node.skill || node.title}</h3>
+                          <h3 className="break-words text-base font-bold sm:text-lg">{node.skill_name || node.skill || node.title}</h3>
                           {isLocked ? <span className="rounded-full bg-[var(--surface)] px-2 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">Locked</span> : null}
                         </div>
                         <p className="mt-2 text-sm leading-7 text-[var(--text-secondary)]">{node.description}</p>
@@ -225,19 +225,19 @@ const RoadmapDetailPage = () => {
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
-                      <button type="button" onClick={() => handleNodeClick(node, isLocked)} className="btn-secondary">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                      <button type="button" onClick={() => handleNodeClick(node, isLocked)} className="btn-secondary w-full justify-center sm:w-auto">
                         <Play size={16} />
                         <span>Open skill</span>
                       </button>
                       {isCompleted ? (
-                        <span className="inline-flex items-center rounded-full bg-[var(--brand-green)]/15 px-4 py-2 text-sm font-bold text-[var(--text-primary)]">Mastered</span>
+                        <span className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--brand-green)]/15 px-4 py-2 text-sm font-bold text-[var(--text-primary)]">Mastered</span>
                       ) : isInProgress ? (
-                        <button type="button" onClick={() => handleCompleteNode(nodeProgress.id || nodeProgress._id, node.id)} className="btn-primary">
+                        <button type="button" onClick={() => handleCompleteNode(nodeProgress.id || nodeProgress._id, node.id)} className="btn-primary w-full justify-center sm:w-auto">
                           Complete Skill
                         </button>
                       ) : !isLocked ? (
-                        <button type="button" onClick={handleStartNode} className="btn-primary">
+                        <button type="button" onClick={handleStartNode} className="btn-primary w-full justify-center sm:w-auto">
                           Unlock
                         </button>
                       ) : null}
@@ -250,7 +250,7 @@ const RoadmapDetailPage = () => {
         </div>
 
         <div>
-          <SectionCard className="sticky top-24">
+          <SectionCard className="xl:sticky xl:top-24">
             <div className="mb-5 flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--brand-sky)] text-[var(--brand-charcoal)]">
                 <Play size={20} />
