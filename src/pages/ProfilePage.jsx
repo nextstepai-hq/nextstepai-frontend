@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import useAuthStore from '../store/authStore'
 import { gamificationAPI, profileAPI } from '../services/api'
 import { EmptyState, LoadingScreen, PageContainer, PageIntro, SectionCard, StatCard } from '../components/AppShell'
+import ImageCropModal from '../components/ImageCropModal'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
 
 const fadeUp = {
@@ -34,6 +35,7 @@ const ProfilePage = () => {
   const [isEditing, setIsEditing] = useState(false)
   const [formData, setFormData] = useState({ name: user?.name || '', email: user?.email || '' })
   const [uploading, setUploading] = useState(false)
+  const [imageToCrop, setImageToCrop] = useState(null)
 
   useEffect(() => {
     fetchProfile()
@@ -64,16 +66,29 @@ const ProfilePage = () => {
   }
 
   const handleImageUpload = async (event) => {
-    const file = event.target.files[0]
+    const file = event.target.files?.[0]
+    event.target.value = ''
     if (!file) return
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+      toast.error('Please choose a JPG or PNG image')
+      return
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Profile images must be 2 MB or smaller')
+      return
+    }
+    setImageToCrop(file)
+  }
 
+  const handleApplyImageCrop = async (blob) => {
     const uploadData = new FormData()
-    uploadData.append('image', file)
+    uploadData.append('image', new File([blob], 'profile-photo.jpg', { type: 'image/jpeg' }))
 
     setUploading(true)
     try {
       const { data } = await profileAPI.uploadAvatar(uploadData)
       setUser(data.user)
+      setImageToCrop(null)
       toast.success('Profile image updated')
     } catch (error) {
       toast.error(error.response?.data?.message || 'Upload failed')
@@ -115,12 +130,20 @@ const ProfilePage = () => {
                 <div className="group relative flex h-36 w-36 items-center justify-center overflow-hidden rounded-full border-4 border-[var(--surface-elevated)] bg-[var(--surface-strong)] text-5xl font-bold text-[var(--brand-blue)] shadow-xl">
                   {user?.avatar ? <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" /> : user?.name?.charAt(0).toUpperCase()}
                   
-                  <label className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity backdrop-blur-sm">
-                    <Camera className="text-white mb-2" size={24} />
-                    <input type="file" className="hidden" onChange={handleImageUpload} accept="image/*" />
+                  <label className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-1 bg-black/60 text-xs font-semibold text-white opacity-0 transition-opacity backdrop-blur-sm group-hover:opacity-100 focus-within:opacity-100">
+                    <Camera size={24} />
+                    <span>{uploading ? 'Uploading...' : 'Change photo'}</span>
+                    <input type="file" className="sr-only" onChange={handleImageUpload} accept="image/jpeg,image/png" disabled={uploading} />
                   </label>
                   {uploading ? <div className="absolute inset-0 bg-black/40 flex items-center justify-center backdrop-blur-sm"><div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin"></div></div> : null}
                 </div>
+                <p className="mt-3 max-w-[220px] text-center text-xs leading-5 text-[var(--text-muted)]">
+                  JPG or PNG · Max 2 MB · Crop output: 512 × 512 px
+                </p>
+                <label className="btn-secondary mt-3 cursor-pointer px-4 py-2 text-sm">
+                  Choose or edit photo
+                  <input type="file" className="sr-only" onChange={handleImageUpload} accept="image/jpeg,image/png" disabled={uploading} />
+                </label>
                 {user?.avatar && !uploading && (
                   <button type="button" onClick={handleDeleteImage} className="mt-4 text-xs font-semibold text-red-500 hover:text-red-600 flex items-center gap-1 transition-colors">
                     <Trash2 size={12} /> Remove
@@ -203,6 +226,17 @@ const ProfilePage = () => {
           )}
         </motion.div>
       </motion.div>
+      {imageToCrop ? (
+        <ImageCropModal
+          file={imageToCrop}
+          aspectRatio={1}
+          outputWidth={512}
+          outputHeight={512}
+          title="Edit profile photo"
+          onCancel={() => setImageToCrop(null)}
+          onApply={handleApplyImageCrop}
+        />
+      ) : null}
     </PageContainer>
   )
 }

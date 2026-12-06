@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { Briefcase, ImagePlus, Save, Sparkles, FileText, Wand2, UploadCloud, Printer, ScanSearch, GitCompareArrows, Download } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { PageContainer, PageIntro, SectionCard, EmptyState, LoadingScreen } from '../components/AppShell'
+import ImageCropModal from '../components/ImageCropModal'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import { resumeAPI } from '../services/api'
 
@@ -63,6 +64,7 @@ const ResumeBuilderPage = () => {
   const [generating, setGenerating] = useState(false)
   const [saving, setSaving] = useState(false)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const [photoToCrop, setPhotoToCrop] = useState(null)
   const [improvingExisting, setImprovingExisting] = useState(false)
   const [existingResumeFile, setExistingResumeFile] = useState(null)
   const [gapAnalysis, setGapAnalysis] = useState(null)
@@ -183,10 +185,23 @@ const ResumeBuilderPage = () => {
 
   const handlePhotoUpload = async (event) => {
     const file = event.target.files?.[0]
+    event.target.value = ''
     if (!file || !selectedResumeId) return
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+      toast.error('Please choose a JPG or PNG image')
+      return
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      toast.error('Resume photos must be 4 MB or smaller')
+      return
+    }
+    setPhotoToCrop(file)
+  }
 
+  const handleApplyPhotoCrop = async (blob) => {
+    if (!selectedResumeId) return
     const formData = new FormData()
-    formData.append('image', file)
+    formData.append('image', new File([blob], 'resume-photo.jpg', { type: 'image/jpeg' }))
     setUploadingPhoto(true)
 
     try {
@@ -194,6 +209,7 @@ const ResumeBuilderPage = () => {
       const normalized = normalizeResume(data)
       setResumes((current) => current.map((item) => (item.id === data.id ? data : item)))
       setEditorState(normalized)
+      setPhotoToCrop(null)
       toast.success('Resume photo uploaded')
     } catch (error) {
       toast.error(error.response?.data?.message || 'Photo upload failed')
@@ -213,6 +229,8 @@ const ResumeBuilderPage = () => {
 
     const data = editorState.resume_data
     const personal = data.personal_info || {}
+    const photoUrl = editorState.photo_url || personal.photo_url_placeholder
+    popup.addEventListener('load', () => popup.print(), { once: true })
     const experiences = (data.work_experience || []).map((item) => `
       <section style="margin-bottom:20px;">
         <h3 style="margin:0 0 6px;font-size:18px;">${escapeHtml(item.role || '')} - ${escapeHtml(item.company || '')}</h3>
@@ -239,13 +257,20 @@ const ResumeBuilderPage = () => {
           .section { margin-top: 28px; }
           .chips { margin-top: 10px; }
           .chip { display: inline-block; margin: 0 8px 8px 0; padding: 6px 10px; background: #eef4fb; border-radius: 999px; font-size: 12px; }
+          .resume-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+          .resume-photo { width: 112px; height: 140px; object-fit: cover; border-radius: 8px; }
         </style>
       </head>
       <body>
-        <h1 style="font-size:32px;">${escapeHtml(personal.full_name || '')}</h1>
-        <p class="muted" style="margin-top:8px;">${escapeHtml(personal.professional_title || '')}</p>
-        <p class="muted" style="margin-top:8px;">${escapeHtml(personal.email || '')} ${personal.phone ? `| ${escapeHtml(personal.phone)}` : ''} ${personal.linkedin_url ? `| ${escapeHtml(personal.linkedin_url)}` : ''}</p>
-        <p class="muted">${escapeHtml(personal.location || '')}</p>
+        <div class="resume-header">
+          <div>
+            <h1 style="font-size:32px;">${escapeHtml(personal.full_name || '')}</h1>
+            <p class="muted" style="margin-top:8px;">${escapeHtml(personal.professional_title || '')}</p>
+            <p class="muted" style="margin-top:8px;">${escapeHtml(personal.email || '')} ${personal.phone ? `| ${escapeHtml(personal.phone)}` : ''} ${personal.linkedin_url ? `| ${escapeHtml(personal.linkedin_url)}` : ''}</p>
+            <p class="muted">${escapeHtml(personal.location || '')}</p>
+          </div>
+          ${photoUrl ? `<img class="resume-photo" src="${escapeHtml(photoUrl)}" alt="Profile photo">` : ''}
+        </div>
 
         <div class="section">
           <h2 style="font-size:20px;">Professional Summary</h2>
@@ -271,7 +296,6 @@ const ResumeBuilderPage = () => {
     `)
     popup.document.close()
     popup.focus()
-    popup.print()
   }
 
   const handleDownloadResume = async (format) => {
@@ -512,7 +536,7 @@ const ResumeBuilderPage = () => {
                   <label className="btn-secondary cursor-pointer">
                     <ImagePlus size={16} />
                     <span>{uploadingPhoto ? 'Uploading...' : 'Upload Photo'}</span>
-                    <input type="file" className="hidden" accept="image/*" onChange={handlePhotoUpload} />
+                    <input type="file" className="sr-only" accept="image/jpeg,image/png" onChange={handlePhotoUpload} disabled={uploadingPhoto} />
                   </label>
                   <button type="button" onClick={handleSave} disabled={saving} className="btn-primary">
                     <Save size={16} />
@@ -520,6 +544,9 @@ const ResumeBuilderPage = () => {
                   </button>
                 </div>
               </div>
+              <p className="mt-3 text-xs text-[var(--text-muted)]">
+                JPG or PNG · Max 4 MB · Crop output: 800 × 1000 px (4:5 portrait)
+              </p>
 
               <div className="mt-5 grid gap-4 xl:grid-cols-[0.82fr_1.18fr]">
                 <div className="rounded-[1.5rem] bg-[var(--surface)] p-5">
@@ -774,6 +801,17 @@ const ResumeBuilderPage = () => {
           </div>
         )}
       </motion.div>
+      {photoToCrop ? (
+        <ImageCropModal
+          file={photoToCrop}
+          aspectRatio={4 / 5}
+          outputWidth={800}
+          outputHeight={1000}
+          title="Edit resume photo"
+          onCancel={() => setPhotoToCrop(null)}
+          onApply={handleApplyPhotoCrop}
+        />
+      ) : null}
     </PageContainer>
   )
 }
