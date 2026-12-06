@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Award, Zap, Calendar, Trophy, Star, Trash2, Camera } from 'lucide-react'
+import { Award, Zap, Calendar, Trophy, Star, Trash2, Camera, Pencil } from 'lucide-react'
 import toast from 'react-hot-toast'
 import useAuthStore from '../store/authStore'
 import { gamificationAPI, profileAPI } from '../services/api'
@@ -189,8 +189,9 @@ const ProfilePage = () => {
                         <h2 className="text-3xl font-extrabold text-[var(--text-primary)]">{user?.name}</h2>
                         <p className="mt-1 text-base font-medium text-[var(--text-secondary)]">{user?.email}</p>
                       </div>
-                      <button type="button" onClick={() => setIsEditing(true)} className="btn-secondary text-sm px-4 py-2">
-                        Edit Details
+                      <button type="button" onClick={() => setIsEditing(true)} className="btn-secondary flex w-full items-center justify-center gap-2 px-4 py-3 text-sm md:w-auto">
+                        <Pencil size={16} />
+                        Edit Profile
                       </button>
                     </div>
                   </div>

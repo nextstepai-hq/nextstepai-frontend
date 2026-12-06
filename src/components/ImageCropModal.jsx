@@ -74,7 +74,7 @@ const ImageCropModal = ({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-labelledby="image-crop-title">
-      <div className="w-full max-w-sm rounded-3xl border border-[var(--border-soft)] bg-[var(--surface-elevated)] p-4 shadow-2xl sm:p-5">
+      <div className="max-h-[80vh] w-full max-w-xs overflow-y-auto rounded-2xl border border-[var(--border-soft)] bg-[var(--surface-elevated)] p-3 shadow-2xl sm:p-4">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="image-crop-title" className="text-lg font-bold text-[var(--text-primary)]">{title}</h2>
@@ -87,7 +87,7 @@ const ImageCropModal = ({
           </button>
         </div>
 
-        <div className="mx-auto mt-4 w-full max-w-[240px] overflow-hidden rounded-xl bg-black/10" style={{ aspectRatio }}>
+        <div className="mx-auto mt-3 w-full max-w-[180px] overflow-hidden rounded-xl bg-black/10" style={{ aspectRatio }}>
           {imageUrl ? (
             <div className="relative h-full w-full overflow-hidden">
               <img
@@ -106,7 +106,7 @@ const ImageCropModal = ({
           </p>
         ) : null}
 
-        <div className="mt-4 space-y-3">
+        <div className="mt-3 space-y-2">
           <label className="block text-xs font-medium text-[var(--text-secondary)]">
             Zoom
             <input type="range" min="1" max="3" step="0.01" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} className="mt-2 block w-full accent-[var(--brand-blue)]" />
@@ -121,7 +121,7 @@ const ImageCropModal = ({
           </label>
         </div>
 
-        <div className="mt-5 flex justify-end gap-3">
+        <div className="mt-4 flex justify-end gap-2">
           <button type="button" onClick={onCancel} className="btn-secondary">Cancel</button>
           <button type="button" onClick={handleApply} disabled={!imageSize || processing} className="btn-primary">
             {processing ? 'Preparing image...' : 'Use this crop'}
