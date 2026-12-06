@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Upload, Briefcase, Sparkles, AlertCircle, ArrowRight, FileCheck, Target, CheckCircle2, TrendingUp } from 'lucide-react'
+import { Upload, Briefcase, Sparkles, AlertCircle, ArrowRight, FileCheck, Target, CheckCircle2, TrendingUp, Trophy, ChevronLeft, ChevronRight } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { skillGapAPI, roadmapAPI } from '../services/api'
+import { skillGapAPI, skillAssessmentAPI, roadmapAPI } from '../services/api'
 import { LoadingScreen, PageContainer, PageIntro, SectionCard } from '../components/AppShell'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import LanguageSwitcher from '../components/LanguageSwitcher'
@@ -39,6 +39,16 @@ const AnalyzePage = () => {
   const [analyzing, setAnalyzing] = useState(false)
   const [generating, setGenerating] = useState(false)
   const [analysis, setAnalysis] = useState(null)
+  const [industry, setIndustry] = useState('')
+  const [experienceLevel, setExperienceLevel] = useState(careerStage || '')
+  const [selectedSkills, setSelectedSkills] = useState([])
+  const [assessment, setAssessment] = useState(null)
+  const [assessmentAnswers, setAssessmentAnswers] = useState({})
+  const [assessmentResult, setAssessmentResult] = useState(null)
+  const [startingAssessment, setStartingAssessment] = useState(false)
+  const [submittingAssessment, setSubmittingAssessment] = useState(false)
+  const [assessmentQuestionIndex, setAssessmentQuestionIndex] = useState(0)
+  const [addingWeakSkillsToRoadmap, setAddingWeakSkillsToRoadmap] = useState(false)
   const navigate = useNavigate()
 
   const handleFileChange = (event) => {
@@ -66,9 +76,14 @@ const AnalyzePage = () => {
       formData.append('target_role', targetRole)
       formData.append('job_description', jobDescription)
       formData.append('language', language.queryLabel)
+      formData.append('industry', industry)
+      formData.append('experience_level', experienceLevel)
 
       const { data } = await skillGapAPI.analyze(formData)
       setAnalysis(data)
+      setIndustry(data.industry || industry)
+      setExperienceLevel(data.experience_level || experienceLevel)
+      setSelectedSkills(Array.isArray(data.current_skills) ? [...new Set(data.current_skills)].slice(0, 4) : [])
       toast.success('Analysis complete!')
     } catch (error) {
       toast.error(error.response?.data?.message || 'Analysis failed')
@@ -100,11 +115,115 @@ const AnalyzePage = () => {
     }
   }
 
+  const handleToggleAssessmentSkill = (skill) => {
+    setSelectedSkills((current) => {
+      if (current.includes(skill)) {
+        return current.filter((item) => item !== skill)
+      }
+      if (current.length >= 4) {
+        toast.error('Choose up to 4 skills per test')
+        return current
+      }
+      return [...current, skill]
+    })
+  }
+
+  const handleStartAssessment = async () => {
+    if (!selectedSkills.length) {
+      toast.error('Select at least one current skill to test')
+      return
+    }
+
+    setStartingAssessment(true)
+    try {
+      const { data } = await skillAssessmentAPI.generate({
+        skills: selectedSkills,
+        target_role: targetRole,
+        industry: analysis.industry || industry,
+        experience_level: analysis.experience_level || experienceLevel,
+        language: language.queryLabel,
+      })
+      setAssessment(data)
+      setAssessmentAnswers({})
+      setAssessmentResult(null)
+      setAssessmentQuestionIndex(0)
+      toast.success(`${data.question_count} tailored questions are ready`)
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not create the skills test')
+    } finally {
+      setStartingAssessment(false)
+    }
+  }
+
+  const handleSubmitAssessment = async () => {
+    if (!assessment) return
+    if (Object.keys(assessmentAnswers).length !== assessment.questions.length) {
+      toast.error('Answer each question before finishing')
+      return
+    }
+
+    setSubmittingAssessment(true)
+    try {
+      const { data } = await skillAssessmentAPI.submit(assessment.id, assessmentAnswers)
+      setAssessmentResult(data.result)
+      toast.success(`Test complete! +${data.result.xp_awarded} XP earned`)
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not submit the skills test')
+    } finally {
+      setSubmittingAssessment(false)
+    }
+  }
+
+  const handleRoadmapFromResults = async () => {
+    if (!assessmentResult) return
+    const belowProfessional = assessmentResult.skills.filter((skill) => skill.percentage < 80)
+    const belowProfessionalSkills = belowProfessional.map((skill) => skill.skill_name)
+    const combinedGaps = [...new Set([...skillGaps, ...belowProfessionalSkills])]
+    if (!combinedGaps.length) {
+      toast.success('Excellent work — your tested skills are at professional level!')
+      return
+    }
+
+    setAddingWeakSkillsToRoadmap(true)
+    try {
+      const { data } = await roadmapAPI.generate({
+        target_role: targetRole,
+        job_description: [
+          jobDescription,
+          `Industry: ${analysis.industry || industry || 'Not specified'}. Experience level: ${analysis.experience_level || experienceLevel || 'Not specified'}.`,
+          `Prioritize these assessment results: ${belowProfessional.map((skill) => `${skill.skill_name} (${skill.percentage}% - ${skill.level})`).join(', ') || 'No tested skills below professional level.'}`,
+        ].filter(Boolean).join('\n\n'),
+        skill_gaps: combinedGaps,
+        current_skills: currentSkills.filter((skill) => !belowProfessionalSkills.includes(skill)),
+        language: language.queryLabel,
+      })
+      toast.success('Your improvement roadmap is ready')
+      navigate(`/roadmap/${data.id}`)
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not build your improvement roadmap')
+    } finally {
+      setAddingWeakSkillsToRoadmap(false)
+    }
+  }
+
+  const handleStartOver = () => {
+    setAnalysis(null)
+    setSelectedSkills([])
+    setAssessment(null)
+    setAssessmentAnswers({})
+    setAssessmentResult(null)
+    setAssessmentQuestionIndex(0)
+  }
+
   const currentSkills = Array.isArray(analysis?.current_skills) ? analysis.current_skills : []
   const skillGaps = Array.isArray(analysis?.skill_gaps) ? analysis.skill_gaps : []
+  const skillImportance = Array.isArray(analysis?.skill_importance) ? analysis.skill_importance : []
+  const getSkillImportance = (skillName) => skillImportance.find(
+    (item) => item.skill?.toLowerCase() === skillName.toLowerCase(),
+  )
   const totalSkills = currentSkills.length + skillGaps.length
   const skillCoverage = totalSkills ? Math.round((currentSkills.length / totalSkills) * 100) : 0
-
+  const assessmentQuestion = assessment?.questions?.[assessmentQuestionIndex]
   if (analyzing && !analysis) {
     return <LoadingScreen label="Analyzing your resume and role targets..." />
   }
@@ -192,6 +311,32 @@ const AnalyzePage = () => {
                   <LanguageSwitcher />
                 </div>
               </div>
+            </SectionCard>
+
+            <SectionCard>
+              <label htmlFor="industry" className="mb-4 block text-lg font-bold">Industry</label>
+              <input
+                id="industry"
+                type="text"
+                value={industry}
+                onChange={(event) => setIndustry(event.target.value)}
+                className="input-field bg-[var(--surface)]"
+                placeholder="e.g. FinTech, healthcare, e-commerce"
+              />
+              <p className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">Leave blank to let the resume analysis estimate it.</p>
+            </SectionCard>
+
+            <SectionCard>
+              <label htmlFor="experience-level" className="mb-4 block text-lg font-bold">Experience level</label>
+              <input
+                id="experience-level"
+                type="text"
+                value={experienceLevel}
+                onChange={(event) => setExperienceLevel(event.target.value)}
+                className="input-field bg-[var(--surface)]"
+                placeholder="e.g. Junior, 3 years, Senior"
+              />
+              <p className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">Used to set a fair difficulty for your skills test.</p>
             </SectionCard>
           </motion.div>
 
@@ -311,17 +456,28 @@ const AnalyzePage = () => {
                   <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-[var(--brand-orange)] flex items-center gap-2">
                     <TrendingUp size={16}/> Skills to build next
                   </h3>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="grid gap-2">
                     {skillGaps.length ? skillGaps.map((skill, index) => (
                       <motion.span
                         key={skill}
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: index * 0.05 }}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-orange)]/20 bg-[var(--brand-orange)]/15 px-3 py-1.5 text-sm font-semibold text-[var(--text-primary)] shadow-sm"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--brand-orange)]/20 bg-[var(--brand-orange)]/10 px-3 py-2 text-sm font-semibold text-[var(--text-primary)] shadow-sm"
                       >
-                        <Target size={14} className="text-[var(--brand-orange)]" />
-                        {skill}
+                        <span className="inline-flex items-center gap-1.5">
+                          <Target size={14} className="text-[var(--brand-orange)]" />
+                          {skill}
+                        </span>
+                        <span className="flex flex-wrap gap-2 text-xs font-medium text-[var(--text-secondary)]">
+                          {getSkillImportance(skill)?.market_usage_percent !== null
+                            && getSkillImportance(skill)?.market_usage_percent !== undefined
+                            ? <span>{getSkillImportance(skill).market_usage_percent}% industry use estimate</span>
+                            : null}
+                          {getSkillImportance(skill)?.interview_importance
+                            ? <span>Interview: {getSkillImportance(skill).interview_importance}</span>
+                            : null}
+                        </span>
                       </motion.span>
                     )) : <p className="text-sm leading-6 text-[var(--text-secondary)]">No skill gaps were identified for this role. Keep practicing and check the recommendations below.</p>}
                   </div>
@@ -348,12 +504,315 @@ const AnalyzePage = () => {
             </SectionCard>
           </motion.div>
 
+          <motion.div variants={fadeUp}>
+            <SectionCard className="border-[var(--brand-blue)]/25">
+              <div className="mb-5 flex items-start gap-3">
+                <div className="rounded-2xl bg-[var(--brand-blue)]/12 p-3 text-[var(--brand-blue)]">
+                  <Trophy size={20} />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold sm:text-2xl">Prove your existing skills</h2>
+                  <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
+                    Take a skill-by-skill test or combine up to four skills. Each skill gets five practical, role-level questions.
+                  </p>
+                  <p className="mt-2 text-xs text-[var(--text-muted)]">
+                    {analysis.industry || industry || 'Industry to be confirmed'} · {analysis.experience_level || experienceLevel || 'Experience level to be confirmed'} · {targetRole}
+                  </p>
+                </div>
+              </div>
+
+              {!assessment ? (
+                <>
+                  {currentSkills.length ? (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {currentSkills.map((skill) => {
+                        const importance = getSkillImportance(skill)
+                        const checked = selectedSkills.includes(skill)
+                        return (
+                          <label
+                            key={skill}
+                            className={`cursor-pointer rounded-2xl border p-4 transition ${
+                              checked
+                                ? 'border-[var(--brand-blue)] bg-[var(--brand-blue)]/10 shadow-sm'
+                                : 'border-[var(--border-soft)] bg-[var(--surface)] hover:border-[var(--brand-blue)]/50'
+                            }`}
+                          >
+                            <span className="flex items-start gap-3">
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                disabled={startingAssessment}
+                                onChange={() => handleToggleAssessmentSkill(skill)}
+                                className="mt-1 h-4 w-4 accent-[var(--brand-blue)]"
+                              />
+                              <span className="min-w-0 flex-1">
+                                <span className="block font-bold text-[var(--text-primary)]">{skill}</span>
+                                <span className="mt-2 flex flex-wrap gap-2 text-xs">
+                                  <span className="rounded-full bg-[var(--surface-elevated)] px-2.5 py-1 text-[var(--text-secondary)]">
+                                    {importance?.market_usage_percent !== null
+                                      && importance?.market_usage_percent !== undefined
+                                      && Number.isFinite(Number(importance.market_usage_percent))
+                                      ? `${importance.market_usage_percent}% industry use estimate`
+                                      : 'Industry use estimate unavailable'}
+                                  </span>
+                                  {importance?.interview_importance ? (
+                                    <span className="rounded-full bg-[var(--brand-orange)]/15 px-2.5 py-1 font-semibold text-[var(--text-primary)]">
+                                      Interview: {importance.interview_importance}
+                                    </span>
+                                  ) : null}
+                                </span>
+                              </span>
+                            </span>
+                          </label>
+                        )
+                      })}
+                    </div>
+                  ) : (
+                    <div className="rounded-2xl bg-[var(--surface)] p-5 text-sm leading-6 text-[var(--text-secondary)]">
+                      No existing skills were detected in this resume, so there is nothing to test yet. Add projects or experience details to the resume and analyze again.
+                    </div>
+                  )}
+
+                  {currentSkills.length ? (
+                    <>
+                      <p className="mt-3 text-xs leading-5 text-[var(--text-muted)]">
+                        Market percentages are AI-generated estimates for this role and industry, not official hiring statistics. Choose one skill for an individual test or several for a combined test.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleStartAssessment}
+                        disabled={!selectedSkills.length || startingAssessment}
+                        className="btn-primary mt-5 w-full justify-center py-3"
+                      >
+                        <Sparkles size={18} />
+                        {startingAssessment
+                          ? 'Building your tailored test...'
+                          : selectedSkills.length === 1
+                            ? `Start individual test · ${selectedSkills.length * 5} questions`
+                            : `Start combined test · ${selectedSkills.length * 5} questions`}
+                      </button>
+                    </>
+                  ) : null}
+                </>
+              ) : null}
+
+              {assessment && !assessmentResult ? (
+                <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--surface)] p-4 sm:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="rounded-full bg-[var(--brand-blue)]/10 px-3 py-1.5 text-xs font-bold text-[var(--brand-blue)]">
+                      {assessmentQuestion?.skill_name} · {assessmentQuestion?.difficulty}
+                    </span>
+                    <span className="text-sm font-bold text-[var(--text-secondary)]">
+                      Question {assessmentQuestionIndex + 1} of {assessment.questions.length}
+                    </span>
+                  </div>
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--surface-elevated)]">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${((assessmentQuestionIndex + 1) / assessment.questions.length) * 100}%` }}
+                      className="h-full rounded-full bg-[var(--brand-blue)]"
+                    />
+                  </div>
+
+                  {assessmentQuestion ? (
+                    <motion.div
+                      key={assessmentQuestion.id}
+                      initial={{ opacity: 0, x: 16 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      className="mt-5"
+                    >
+                      <h3 className="text-lg font-bold leading-7 text-[var(--text-primary)]">{assessmentQuestion.question}</h3>
+                      <div className="mt-4 grid gap-2">
+                        {assessmentQuestion.options.map((option, index) => {
+                          const chosen = assessmentAnswers[assessmentQuestion.id] === option
+                          return (
+                            <button
+                              key={`${assessmentQuestion.id}-${index}`}
+                              type="button"
+                              aria-pressed={chosen}
+                              onClick={() => setAssessmentAnswers((current) => ({ ...current, [assessmentQuestion.id]: option }))}
+                              className={`flex items-start gap-3 rounded-xl border p-3 text-left text-sm transition ${
+                                chosen
+                                  ? 'border-[var(--brand-blue)] bg-[var(--brand-blue)]/10 font-semibold text-[var(--text-primary)]'
+                                  : 'border-[var(--border-soft)] bg-[var(--surface-elevated)] text-[var(--text-secondary)] hover:border-[var(--brand-blue)]/50'
+                              }`}
+                            >
+                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--surface-strong)] text-xs font-bold">{String.fromCharCode(65 + index)}</span>
+                              {option}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </motion.div>
+                  ) : null}
+
+                  <div className="mt-5 flex flex-wrap justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setAssessmentQuestionIndex((index) => Math.max(0, index - 1))}
+                      disabled={assessmentQuestionIndex === 0 || submittingAssessment}
+                      className="btn-secondary"
+                    >
+                      <ChevronLeft size={16} /> Previous
+                    </button>
+                    {assessmentQuestionIndex < assessment.questions.length - 1 ? (
+                      <button
+                        type="button"
+                        onClick={() => setAssessmentQuestionIndex((index) => index + 1)}
+                        disabled={!assessmentAnswers[assessmentQuestion?.id] || submittingAssessment}
+                        className="btn-primary"
+                      >
+                        Next question <ChevronRight size={16} />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleSubmitAssessment}
+                        disabled={!assessmentAnswers[assessmentQuestion?.id] || submittingAssessment}
+                        className="btn-primary"
+                      >
+                        <Trophy size={16} /> {submittingAssessment ? 'Checking answers...' : 'Finish test'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : null}
+
+              {assessmentResult ? (
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="space-y-5"
+                >
+                  <div className="rounded-2xl border border-[var(--brand-green)]/25 bg-[var(--brand-green)]/10 p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand-green)]">Assessment complete</p>
+                        <h3 className="mt-1 text-2xl font-extrabold text-[var(--text-primary)]">
+                          {assessmentResult.score}/{assessmentResult.total} correct · {assessmentResult.percentage}%
+                        </h3>
+                        <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                          {assessmentResult.passed ? 'Great progress — you passed this practice test.' : 'Good start. Review the explanations and strengthen the skills below.'}
+                        </p>
+                      </div>
+                      <motion.div
+                        initial={{ scale: 0.6, rotate: -12 }}
+                        animate={{ scale: 1, rotate: 0 }}
+                        transition={{ type: 'spring', stiffness: 180, damping: 12 }}
+                        className="flex items-center gap-2 rounded-full bg-[var(--surface-elevated)] px-4 py-2 font-extrabold text-[var(--brand-orange)] shadow-sm"
+                      >
+                        <Trophy size={18} /> +{assessmentResult.xp_awarded} XP
+                      </motion.div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--surface)] p-4 sm:p-5">
+                    <h3 className="font-bold text-[var(--text-primary)]">Your skills graph</h3>
+                    <p className="mt-1 text-xs text-[var(--text-secondary)]">Compare your test score with the estimated frequency of each skill in relevant roles.</p>
+                    <div className="mt-5 space-y-4">
+                      {assessmentResult.skills.map((skill) => (
+                        <div key={skill.skill_name} className="rounded-xl bg-[var(--surface-elevated)] p-3">
+                          <p className="mb-2 text-sm font-bold text-[var(--text-primary)]">{skill.skill_name}</p>
+                          {[
+                            { label: 'Test score', value: skill.percentage, color: 'bg-[var(--brand-blue)]' },
+                            { label: 'Industry use', value: skill.market_usage_percent ?? 0, color: 'bg-[var(--brand-orange)]' },
+                          ].map((bar) => (
+                            <div key={bar.label} className="mt-2 grid grid-cols-[5.5rem_1fr_2.5rem] items-center gap-2 text-xs">
+                              <span className="text-[var(--text-secondary)]">{bar.label}</span>
+                              <div className="h-2.5 overflow-hidden rounded-full bg-[var(--surface-strong)]">
+                                <motion.div
+                                  initial={{ width: 0 }}
+                                  animate={{ width: `${bar.value}%` }}
+                                  transition={{ duration: 0.7 }}
+                                  className={`h-full rounded-full ${bar.color}`}
+                                />
+                              </div>
+                              <span className="text-right font-bold text-[var(--text-primary)]">{bar.value}%</span>
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                    <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">Industry-use percentages are directional AI estimates, not official market statistics or a guarantee of interview outcomes.</p>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {assessmentResult.skills.map((skill) => (
+                      <div key={skill.skill_name} className="rounded-2xl border border-[var(--border-soft)] bg-[var(--surface)] p-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <h4 className="font-bold text-[var(--text-primary)]">{skill.skill_name}</h4>
+                            <p className="mt-1 text-xs text-[var(--text-secondary)]">{skill.score}/{skill.total} correct · Interview importance: {skill.interview_importance}</p>
+                          </div>
+                          <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                            skill.percentage >= 80
+                              ? 'bg-[var(--brand-green)]/15 text-[var(--brand-green)]'
+                              : skill.percentage >= 60
+                                ? 'bg-[var(--brand-orange)]/15 text-[var(--brand-orange)]'
+                                : 'bg-red-500/10 text-red-500'
+                          }`}>
+                            {skill.percentage}% · {skill.level}
+                          </span>
+                        </div>
+                        <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--surface-elevated)]">
+                          <motion.div
+                            initial={{ width: 0 }}
+                            animate={{ width: `${skill.percentage}%` }}
+                            transition={{ duration: 0.7 }}
+                            className={`h-full rounded-full ${skill.percentage >= 80 ? 'bg-[var(--brand-green)]' : skill.percentage >= 60 ? 'bg-[var(--brand-orange)]' : 'bg-red-500'}`}
+                          />
+                        </div>
+                        <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">
+                          Industry usage estimate: {skill.market_usage_percent ?? 'N/A'}%{skill.importance_reason ? ` · ${skill.importance_reason}` : ''}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {assessmentResult.skills.some((skill) => skill.percentage < 80) || skillGaps.length ? (
+                    <button
+                      type="button"
+                      onClick={handleRoadmapFromResults}
+                      disabled={addingWeakSkillsToRoadmap}
+                      className="btn-primary w-full justify-center py-3"
+                    >
+                      <TrendingUp size={18} />
+                      {addingWeakSkillsToRoadmap ? 'Building your skill roadmap...' : 'Build a roadmap for weak and missing skills'}
+                      <ArrowRight size={18} />
+                    </button>
+                  ) : (
+                    <div className="rounded-2xl bg-[var(--brand-green)]/10 p-4 text-sm font-semibold text-[var(--brand-green)]">
+                      Excellent work — all tested skills reached the professional benchmark. Keep practicing to stay interview-ready.
+                    </div>
+                  )}
+
+                  <details className="rounded-2xl border border-[var(--border-soft)] bg-[var(--surface)] p-4">
+                    <summary className="cursor-pointer font-bold text-[var(--text-primary)]">Review answers and explanations</summary>
+                    <div className="mt-4 space-y-3">
+                      {assessmentResult.questions.map((question, index) => (
+                        <div key={question.id} className="rounded-xl bg-[var(--surface-elevated)] p-4">
+                          <p className="text-xs font-bold text-[var(--brand-blue)]">{question.skill_name} · Question {index + 1}</p>
+                          <p className="mt-1 font-semibold text-[var(--text-primary)]">{question.question}</p>
+                          <p className={`mt-2 text-sm ${question.is_correct ? 'text-[var(--brand-green)]' : 'text-red-500'}`}>
+                            Your answer: {question.selected_answer}
+                          </p>
+                          {!question.is_correct ? <p className="mt-1 text-sm text-[var(--text-secondary)]">Correct answer: {question.correct_answer}</p> : null}
+                          <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{question.explanation}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                </motion.div>
+              ) : null}
+            </SectionCard>
+          </motion.div>
+
           <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4 pt-4">
             <button type="button" onClick={handleGenerateRoadmap} disabled={generating} className="btn-primary flex-1 py-4 text-lg shadow-lg shadow-[var(--brand-orange)]/20 hover:scale-[1.02] transition-transform">
               <span>{generating ? 'Building Your Roadmap...' : 'Generate Learning Roadmap'}</span>
               <ArrowRight size={20} />
             </button>
-            <button type="button" onClick={() => setAnalysis(null)} className="btn-secondary px-8">
+            <button type="button" onClick={handleStartOver} className="btn-secondary px-8">
               Start Over
             </button>
           </motion.div>

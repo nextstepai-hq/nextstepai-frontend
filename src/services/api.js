@@ -85,6 +85,11 @@ export const skillGapAPI = {
   }),
 }
 
+export const skillAssessmentAPI = {
+  generate: (data) => api.post('/skill-assessments', data),
+  submit: (id, answers) => api.post(`/skill-assessments/${id}/submit`, { answers }),
+}
+
 // ============ ROADMAP APIs ============
 export const roadmapAPI = {
   getAll: () => api.get('/roadmaps'),
