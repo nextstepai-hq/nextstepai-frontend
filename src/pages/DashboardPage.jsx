@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Target, Map, Award, Zap, Calendar, ArrowRight, FileText, Sparkles, Compass, Play, Bell } from 'lucide-react'
+import { Target, Map, Award, Zap, Calendar, ArrowRight, FileText, Sparkles, Compass, Play, Bell, HelpCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
 import useAuthStore from '../store/authStore'
 import { announcementsAPI, gamificationAPI, roadmapAPI } from '../services/api'
@@ -36,6 +36,16 @@ const DashboardPage = () => {
   const [roadmaps, setRoadmaps] = useState([])
   const [announcements, setAnnouncements] = useState([])
   const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let timer
+    if (!loading && user) {
+      timer = window.setTimeout(() => {
+        window.dispatchEvent(new Event('nextstep:dashboard-ready'))
+      }, 0)
+    }
+    return () => window.clearTimeout(timer)
+  }, [loading, user])
 
   useEffect(() => {
     const fetchData = async () => {
@@ -79,7 +89,7 @@ const DashboardPage = () => {
         
         {/* Hero Welcome Banner */}
         <motion.div variants={fadeUp}>
-          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1a1d21] via-[var(--brand-charcoal)] to-[#2a3038] p-8 md:p-12 text-white shadow-2xl">
+          <div data-tour="dashboard-welcome" className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1a1d21] via-[var(--brand-charcoal)] to-[#2a3038] p-8 md:p-12 text-white shadow-2xl">
             <div className="absolute top-0 right-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5 pointer-events-none"></div>
             <div className="absolute -top-32 -right-32 w-96 h-96 bg-[var(--brand-blue)] rounded-full mix-blend-screen filter blur-[100px] opacity-20 animate-pulse"></div>
             
@@ -94,13 +104,16 @@ const DashboardPage = () => {
                 <p className="text-lg leading-relaxed text-white/80 mb-8 max-w-xl">
                   Ready to level up? Your learning language is set to <span className="text-white font-semibold">{language.label}</span>. Jump back into your path.
                 </p>
-                <div className="flex flex-wrap gap-4">
+                <div data-tour="dashboard-primary-action" className="flex flex-wrap gap-4">
                   <Link to={primaryNextAction.link} className="btn-primary shadow-lg shadow-[var(--brand-orange)]/30 hover:scale-105 transition-transform">
                     {primaryNextAction.label} <ArrowRight size={16} />
                   </Link>
                   <Link to="/roadmaps" className="btn-secondary !text-white border-white/20 hover:bg-white/10 hover:border-white transition-all">
                     View Library
                   </Link>
+                  <button type="button" onClick={() => window.dispatchEvent(new Event('nextstep:start-tour'))} className="btn-secondary !text-white border-white/20 hover:bg-white/10 hover:border-white transition-all">
+                    <HelpCircle size={17} /> How it works
+                  </button>
                 </div>
               </div>
 
@@ -147,16 +160,17 @@ const DashboardPage = () => {
         </motion.section>
 
         {/* Quick Actions Grid */}
-        <motion.div variants={fadeUp} className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <motion.div data-tour="dashboard-actions" variants={fadeUp} className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { icon: Target, label: 'Analyze Skills', link: '/analyze', color: 'text-[var(--brand-blue)]' },
-            { icon: Map, label: 'Roadmaps', link: '/roadmaps', color: 'text-[var(--brand-green)]' },
-            { icon: FileText, label: 'Resume', link: '/resume-builder', color: 'text-[var(--brand-orange)]' },
-            { icon: Award, label: 'Certificates', link: '/certificates', color: 'text-[var(--brand-lilac)]' },
+            { icon: Target, label: 'Analyze Skills', link: '/analyze', color: 'text-[var(--brand-blue)]', tour: 'analyze' },
+            { icon: Map, label: 'Roadmaps', link: '/roadmaps', color: 'text-[var(--brand-green)]', tour: 'roadmaps' },
+            { icon: FileText, label: 'Resume', link: '/resume-builder', color: 'text-[var(--brand-orange)]', tour: 'resume' },
+            { icon: Award, label: 'Certificates', link: '/certificates', color: 'text-[var(--brand-lilac)]', tour: 'certificates' },
           ].map((item) => (
             <Link
               key={item.label}
               to={item.link}
+              data-tour={`dashboard-${item.tour}`}
               className="group flex flex-col items-center justify-center gap-3 rounded-[1.5rem] border border-[var(--border-soft)] bg-[var(--surface-elevated)] p-6 transition-all hover:-translate-y-1 hover:border-[var(--border-strong)] hover:shadow-lg"
             >
               <div className={`rounded-xl bg-[var(--surface)] p-3 shadow-sm transition-transform group-hover:scale-110 ${item.color}`}>

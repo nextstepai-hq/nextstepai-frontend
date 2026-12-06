@@ -33,7 +33,7 @@ const Navbar = () => {
   const isActiveLink = (path) => location.pathname === path
 
   return (
-    <motion.nav initial={{ y: -100 }} animate={{ y: 0 }} transition={{ duration: 0.5, ease: "easeOut" }} className="sticky top-0 z-50 border-b border-[var(--border-soft)] bg-[var(--surface)]/80 backdrop-blur-md">
+    <motion.nav data-tour="main-navigation" initial={{ y: -100 }} animate={{ y: 0 }} transition={{ duration: 0.5, ease: "easeOut" }} className="sticky top-0 z-50 border-b border-[var(--border-soft)] bg-[var(--surface)]/80 backdrop-blur-md">
       <div className="page-shell px-4 py-4 sm:px-6">
         <div className="flex items-center justify-between gap-4">
           <Link to="/dashboard" className="flex items-center gap-3 rounded-full transition-transform hover:scale-[1.02]" aria-label="Go to dashboard">

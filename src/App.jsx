@@ -33,6 +33,7 @@ import PortfolioShowcasePage from './pages/PortfolioShowcasePage'
 import CoursesPage from './pages/CoursesPage'
 import CourseDetailPage from './pages/CourseDetailPage'
 import QuizPage from './pages/QuizPage'
+import GettingStartedTour from './components/GettingStartedTour'
 
 function AppContent() {
   const { pathname } = useLocation()
@@ -111,6 +112,7 @@ function AppContent() {
           <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>
+        <GettingStartedTour />
         <SiteFooter />
       </div>
     </>

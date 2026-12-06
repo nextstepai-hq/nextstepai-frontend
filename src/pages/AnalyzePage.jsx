@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Upload, Briefcase, Sparkles, AlertCircle, ArrowRight, FileCheck, Target } from 'lucide-react'
+import { Upload, Briefcase, Sparkles, AlertCircle, ArrowRight, FileCheck, Target, CheckCircle2, TrendingUp } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { skillGapAPI, roadmapAPI } from '../services/api'
 import { LoadingScreen, PageContainer, PageIntro, SectionCard } from '../components/AppShell'
@@ -100,6 +100,11 @@ const AnalyzePage = () => {
     }
   }
 
+  const currentSkills = Array.isArray(analysis?.current_skills) ? analysis.current_skills : []
+  const skillGaps = Array.isArray(analysis?.skill_gaps) ? analysis.skill_gaps : []
+  const totalSkills = currentSkills.length + skillGaps.length
+  const skillCoverage = totalSkills ? Math.round((currentSkills.length / totalSkills) * 100) : 0
+
   if (analyzing && !analysis) {
     return <LoadingScreen label="Analyzing your resume and role targets..." />
   }
@@ -126,7 +131,7 @@ const AnalyzePage = () => {
               <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--brand-blue)] rounded-full mix-blend-screen filter blur-[80px] opacity-10 pointer-events-none"></div>
               
               <label className="mb-4 block text-lg font-bold">Upload Resume (PDF)</label>
-              <label className="block cursor-pointer rounded-3xl border-2 border-dashed border-[var(--brand-blue)]/40 bg-[var(--brand-blue)]/5 p-12 text-center transition-all hover:border-[var(--brand-blue)] hover:bg-[var(--brand-blue)]/10">
+              <label data-tour="analyze-resume" className="block cursor-pointer rounded-3xl border-2 border-dashed border-[var(--brand-blue)]/40 bg-[var(--brand-blue)]/5 p-12 text-center transition-all hover:border-[var(--brand-blue)] hover:bg-[var(--brand-blue)]/10">
                 <input type="file" accept=".pdf" onChange={handleFileChange} className="hidden" />
                 
                 {resume ? (
@@ -159,6 +164,7 @@ const AnalyzePage = () => {
                 <Briefcase className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={18} />
                 <input
                   id="target-role"
+                  data-tour="analyze-role"
                   type="text"
                   value={targetRole}
                   onChange={(event) => setTargetRole(event.target.value)}
@@ -176,13 +182,15 @@ const AnalyzePage = () => {
             </SectionCard>
 
             <SectionCard>
-              <label className="mb-4 block text-lg font-bold">Preparation Language</label>
-              <div className="rounded-[1rem] bg-[var(--surface)] p-4 flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-bold text-[var(--brand-blue)]">{language.label}</p>
-                  <p className="text-xs text-[var(--text-secondary)]">For lessons & videos</p>
+              <div data-tour="analyze-language">
+                <label className="mb-4 block text-lg font-bold">Preparation Language</label>
+                <div className="rounded-[1rem] bg-[var(--surface)] p-4 flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-bold text-[var(--brand-blue)]">{language.label}</p>
+                    <p className="text-xs text-[var(--text-secondary)]">For lessons & videos</p>
+                  </div>
+                  <LanguageSwitcher />
                 </div>
-                <LanguageSwitcher />
               </div>
             </SectionCard>
           </motion.div>
@@ -193,6 +201,7 @@ const AnalyzePage = () => {
                 <label className="block text-lg font-bold">Job Description <span className="text-xs font-normal text-[var(--text-muted)]">(Optional but recommended)</span></label>
               </div>
               <textarea
+                data-tour="analyze-description"
                 value={jobDescription}
                 onChange={(event) => setJobDescription(event.target.value)}
                 className="input-field min-h-[160px] resize-none bg-[var(--surface)]"
@@ -201,7 +210,7 @@ const AnalyzePage = () => {
             </SectionCard>
           </motion.div>
 
-          <motion.div variants={fadeUp} className="pt-4">
+          <motion.div data-tour="analyze-submit" variants={fadeUp} className="pt-4">
             <button type="submit" disabled={analyzing || !resume} className="btn-primary w-full py-4 text-lg shadow-lg shadow-[var(--brand-orange)]/20 hover:scale-[1.02] transition-transform">
               <Sparkles size={20} />
               <span>{analyzing ? 'Analyzing Profile...' : 'Analyze Skills & Generate Profile'}</span>
@@ -223,36 +232,105 @@ const AnalyzePage = () => {
                 <div className="w-10 h-10 rounded-xl bg-[var(--brand-green)]/20 text-[var(--brand-green)] flex items-center justify-center">
                   <Sparkles size={20} />
                 </div>
-                <h2 className="text-2xl font-bold">Analysis Results</h2>
+                <div>
+                  <h2 className="text-2xl font-bold">Your skill analysis</h2>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">A visual snapshot of your strengths and what to learn next.</p>
+                </div>
               </div>
-              
-              <div className="grid gap-8 md:grid-cols-2">
+
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45 }}
+                className="mb-8 grid items-center gap-6 rounded-2xl border border-[var(--border-soft)] bg-[var(--surface)] p-5 sm:grid-cols-[auto_1fr] sm:p-6"
+              >
+                <motion.div
+                  initial={{ scale: 0.75, rotate: -20 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ type: 'spring', stiffness: 150, damping: 16, delay: 0.1 }}
+                  className="mx-auto flex h-36 w-36 items-center justify-center rounded-full p-2"
+                  style={{
+                    background: `conic-gradient(var(--brand-green) ${skillCoverage}%, var(--brand-orange) ${skillCoverage}% 100%)`,
+                  }}
+                  role="img"
+                  aria-label={`${skillCoverage}% of the listed role skills were found in your resume`}
+                >
+                  <div className="flex h-full w-full flex-col items-center justify-center rounded-full bg-[var(--surface-elevated)]">
+                    <span className="text-3xl font-extrabold">{skillCoverage}%</span>
+                    <span className="mt-1 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">skills matched</span>
+                  </div>
+                </motion.div>
+                <div>
+                  <p className="text-lg font-extrabold">Your starting point</p>
+                  <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
+                    This shows how the skills identified for your target role are split between skills found in your resume and skills to build. It is a guide, not a hiring score.
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+                    <span className="inline-flex items-center gap-2 text-[var(--text-primary)]">
+                      <span className="h-2.5 w-2.5 rounded-full bg-[var(--brand-green)]" />
+                      {currentSkills.length} strengths
+                    </span>
+                    <span className="inline-flex items-center gap-2 text-[var(--text-primary)]">
+                      <span className="h-2.5 w-2.5 rounded-full bg-[var(--brand-orange)]" />
+                      {skillGaps.length} to build
+                    </span>
+                  </div>
+                  <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-[var(--brand-orange)]/20" aria-hidden="true">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${skillCoverage}%` }}
+                      transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
+                      className="h-full rounded-full bg-[var(--brand-green)]"
+                    />
+                  </div>
+                </div>
+              </motion.div>
+
+              <div data-tour="analysis-result-summary" className="grid gap-8 md:grid-cols-2">
                 <div className="bg-[var(--surface)] rounded-2xl p-5 border border-[var(--border-soft)]">
                   <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-[var(--brand-green)] flex items-center gap-2">
-                    <FileCheck size={16}/> Verified Current Skills
+                    <FileCheck size={16}/> Skills found in your resume
                   </h3>
                   <div className="flex flex-wrap gap-2">
-                    {analysis.current_skills.map((skill) => (
-                      <span key={skill} className="rounded-full bg-[var(--brand-green)]/15 border border-[var(--brand-green)]/20 px-3 py-1.5 text-sm font-semibold text-[var(--text-primary)] shadow-sm">
+                    {currentSkills.length ? currentSkills.map((skill, index) => (
+                      <motion.span
+                        key={skill}
+                        initial={{ opacity: 0, scale: 0.85 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: index * 0.04 }}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-green)]/20 bg-[var(--brand-green)]/15 px-3 py-1.5 text-sm font-semibold text-[var(--text-primary)] shadow-sm"
+                      >
+                        <CheckCircle2 size={14} className="text-[var(--brand-green)]" />
                         {skill}
-                      </span>
-                    ))}
+                      </motion.span>
+                    )) : <p className="text-sm leading-6 text-[var(--text-secondary)]">No matching skills were found in the uploaded resume. Add more experience or project details and try again.</p>}
                   </div>
                 </div>
 
                 <div className="bg-[var(--surface)] rounded-2xl p-5 border border-[var(--border-soft)]">
                   <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-[var(--brand-orange)] flex items-center gap-2">
-                    <Target size={16}/> Identified Skill Gaps
+                    <TrendingUp size={16}/> Skills to build next
                   </h3>
                   <div className="flex flex-wrap gap-2">
-                    {analysis.skill_gaps.map((skill) => (
-                      <span key={skill} className="rounded-full bg-[var(--brand-orange)]/15 border border-[var(--brand-orange)]/20 px-3 py-1.5 text-sm font-semibold text-[var(--text-primary)] shadow-sm">
+                    {skillGaps.length ? skillGaps.map((skill, index) => (
+                      <motion.span
+                        key={skill}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: index * 0.05 }}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-orange)]/20 bg-[var(--brand-orange)]/15 px-3 py-1.5 text-sm font-semibold text-[var(--text-primary)] shadow-sm"
+                      >
+                        <Target size={14} className="text-[var(--brand-orange)]" />
                         {skill}
-                      </span>
-                    ))}
+                      </motion.span>
+                    )) : <p className="text-sm leading-6 text-[var(--text-secondary)]">No skill gaps were identified for this role. Keep practicing and check the recommendations below.</p>}
                   </div>
                 </div>
               </div>
+
+              {totalSkills === 0 ? (
+                <p className="mt-5 text-xs leading-5 text-[var(--text-muted)]">No skills were returned for this analysis, so the visual summary is empty.</p>
+              ) : null}
 
               {analysis.recommendations ? (
                 <div className="mt-8 rounded-2xl bg-[var(--brand-blue)]/5 border border-[var(--brand-blue)]/20 p-6">
