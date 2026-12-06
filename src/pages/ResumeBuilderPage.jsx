@@ -6,6 +6,7 @@ import { PageContainer, PageIntro, SectionCard, EmptyState, LoadingScreen } from
 import ImageCropModal from '../components/ImageCropModal'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import { resumeAPI } from '../services/api'
+import { resolveMediaUrl } from '../services/mediaUrl'
 
 const templateCatalog = [
   { id: 'TEMPL_CLASSIC_SERIF', name: 'Classic Serif', bestFor: 'Finance, Law, Senior Managers', accent: 'bg-[var(--brand-cream)]' },
@@ -229,7 +230,7 @@ const ResumeBuilderPage = () => {
 
     const data = editorState.resume_data
     const personal = data.personal_info || {}
-    const photoUrl = editorState.photo_url || personal.photo_url_placeholder
+    const photoUrl = resolveMediaUrl(editorState.photo_url || personal.photo_url_placeholder)
     popup.addEventListener('load', () => popup.print(), { once: true })
     const experiences = (data.work_experience || []).map((item) => `
       <section style="margin-bottom:20px;">
@@ -701,7 +702,7 @@ const ResumeBuilderPage = () => {
                   <div className="flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[1.5rem] border border-[var(--border-soft)] bg-[var(--surface)]">
                     {editorState.photo_url || editorState.resume_data.personal_info.photo_url_placeholder ? (
                       <img
-                        src={editorState.photo_url || editorState.resume_data.personal_info.photo_url_placeholder}
+                        src={resolveMediaUrl(editorState.photo_url || editorState.resume_data.personal_info.photo_url_placeholder)}
                         alt="Resume profile"
                         className="h-full w-full object-cover"
                       />

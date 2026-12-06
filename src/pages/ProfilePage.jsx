@@ -4,6 +4,7 @@ import { Award, Zap, Calendar, Trophy, Star, Trash2, Camera } from 'lucide-react
 import toast from 'react-hot-toast'
 import useAuthStore from '../store/authStore'
 import { gamificationAPI, profileAPI } from '../services/api'
+import { resolveMediaUrl } from '../services/mediaUrl'
 import { EmptyState, LoadingScreen, PageContainer, PageIntro, SectionCard, StatCard } from '../components/AppShell'
 import ImageCropModal from '../components/ImageCropModal'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
@@ -36,6 +37,11 @@ const ProfilePage = () => {
   const [formData, setFormData] = useState({ name: user?.name || '', email: user?.email || '' })
   const [uploading, setUploading] = useState(false)
   const [imageToCrop, setImageToCrop] = useState(null)
+  const [avatarLoadFailed, setAvatarLoadFailed] = useState(false)
+
+  useEffect(() => {
+    setAvatarLoadFailed(false)
+  }, [user?.avatar])
 
   useEffect(() => {
     fetchProfile()
@@ -128,7 +134,14 @@ const ProfilePage = () => {
             <div className="grid gap-8 lg:grid-cols-[auto_1fr] items-start relative z-10">
               <div className="relative mx-auto lg:mx-0 flex flex-col items-center">
                 <div className="group relative flex h-36 w-36 items-center justify-center overflow-hidden rounded-full border-4 border-[var(--surface-elevated)] bg-[var(--surface-strong)] text-5xl font-bold text-[var(--brand-blue)] shadow-xl">
-                  {user?.avatar ? <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" /> : user?.name?.charAt(0).toUpperCase()}
+                  {user?.avatar && !avatarLoadFailed ? (
+                    <img
+                      src={resolveMediaUrl(user.avatar)}
+                      alt=""
+                      className="h-full w-full object-cover"
+                      onError={() => setAvatarLoadFailed(true)}
+                    />
+                  ) : user?.name?.charAt(0).toUpperCase()}
                   
                   <label className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-1 bg-black/60 text-xs font-semibold text-white opacity-0 transition-opacity backdrop-blur-sm group-hover:opacity-100 focus-within:opacity-100">
                     <Camera size={24} />
