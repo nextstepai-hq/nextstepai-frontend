@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { LogOut, User, Trophy, Map, BarChart3, Award, Home, Menu, X, FileText, BookOpen } from 'lucide-react'
+import { LogOut, User, Pencil, Trophy, Map, BarChart3, Award, Home, Menu, X, FileText, BookOpen } from 'lucide-react'
 import { motion } from 'framer-motion'
 import useAuthStore from '../store/authStore'
 import ThemeToggle from './ThemeToggle'
@@ -104,6 +104,19 @@ const Navbar = () => {
                 </div>
               </div>
             </div>
+
+            <Link
+              to="/profile"
+              onClick={() => setIsMenuOpen(false)}
+              className={`mb-2 flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
+                isActiveLink('/profile')
+                  ? 'bg-[var(--surface-strong)] text-[var(--brand-blue)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--surface)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <Pencil size={18} />
+              Edit Profile
+            </Link>
 
             <div className="grid gap-1">
               {navLinks.map(({ to, label, icon: Icon }) => (
