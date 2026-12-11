@@ -18,11 +18,23 @@ const moduleOptions = [
   { id: 'reports', label: 'Reports', roles: ['admin', 'super_admin', 'content_manager', 'instructor'] },
 ]
 
-const socialLinkSettings = [
+const platformSocialSettings = [
+  ['social_youtube_url', 'YouTube'],
+  ['social_instagram_url', 'Instagram'],
+  ['social_tiktok_url', 'TikTok'],
+  ['social_linkedin_url', 'LinkedIn'],
+  ['social_facebook_url', 'Facebook'],
+]
+
+const customSocialSettings = [
   ['social_link_1_label', 'Social link 1 name'],
   ['social_link_1_url', 'Social link 1 URL'],
   ['social_link_2_label', 'Social link 2 name'],
   ['social_link_2_url', 'Social link 2 URL'],
+]
+const socialSettingsKeys = [
+  ...platformSocialSettings.map(([key]) => key),
+  ...customSocialSettings.map(([key]) => key),
 ]
 
 const apiByModule = {
@@ -279,9 +291,14 @@ const AdminTools = ({ role, initialModule }) => {
         ].map(([key, label]) => <label key={key} className="text-sm font-semibold">{label}{key === 'maintenance_notice' ? <textarea rows={4} className="input-field mt-1 w-full" value={settings[key] || ''} onChange={(event) => setSettings({ ...settings, [key]: event.target.value })} /> : <input className="input-field mt-1 w-full" type={key.endsWith('_url') || key === 'support_url' ? 'url' : key === 'support_email' ? 'email' : 'text'} value={settings[key] || ''} onChange={(event) => setSettings({ ...settings, [key]: event.target.value })} />}</label>)}
         <div className="sm:col-span-2"><button type="submit" className="btn-primary">Save settings</button></div>
       </form> : null}
-      {module === 'social-links' ? <form onSubmit={(event) => saveSettings(event, socialLinkSettings.map(([key]) => key))} className="grid gap-4 sm:grid-cols-2">
-        <p className="text-sm text-[var(--text-secondary)] sm:col-span-2">Add up to two social profiles. Use a recognizable name such as Instagram, Facebook, LinkedIn, YouTube, X, GitHub, or Website to show its matching icon in the footer.</p>
-        {socialLinkSettings.map(([key, label]) => <label key={key} className="text-sm font-semibold">{label}<input className="input-field mt-1 w-full" type={key.endsWith('_url') ? 'url' : 'text'} maxLength={key.endsWith('_label') ? 40 : undefined} value={settings[key] || ''} onChange={(event) => setSettings({ ...settings, [key]: event.target.value })} placeholder={key.endsWith('_url') ? 'https://example.com/your-profile' : 'e.g. Instagram'} /></label>)}
+      {module === 'social-links' ? <form onSubmit={(event) => saveSettings(event, socialSettingsKeys)} className="grid gap-4 sm:grid-cols-2">
+        <p className="text-sm text-[var(--text-secondary)] sm:col-span-2">Add or update profile URLs below. Only links with a saved URL appear in the footer.</p>
+        {platformSocialSettings.map(([key, label]) => <label key={key} className="text-sm font-semibold">{label} profile URL<input className="input-field mt-1 w-full" type="url" value={settings[key] || ''} onChange={(event) => setSettings({ ...settings, [key]: event.target.value })} placeholder={`https://${label.toLowerCase()}.com/your-profile`} /></label>)}
+        <div className="sm:col-span-2 border-t border-[var(--border-soft)] pt-4">
+          <h3 className="font-bold">Additional custom links</h3>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">Optional: add up to two other social profiles.</p>
+        </div>
+        {customSocialSettings.map(([key, label]) => <label key={key} className="text-sm font-semibold">{label}<input className="input-field mt-1 w-full" type={key.endsWith('_url') ? 'url' : 'text'} maxLength={key.endsWith('_label') ? 40 : undefined} value={settings[key] || ''} onChange={(event) => setSettings({ ...settings, [key]: event.target.value })} placeholder={key.endsWith('_url') ? 'https://example.com/your-profile' : 'e.g. X'} /></label>)}
         <div className="sm:col-span-2"><button type="submit" className="btn-primary">Save footer links</button></div>
       </form> : null}
 

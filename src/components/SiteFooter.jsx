@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowUpRight, Facebook, Github, Globe, Instagram, Link as LinkIcon, Linkedin, Mail, Twitter, Youtube } from 'lucide-react'
+import { ArrowUpRight, Facebook, Github, Globe, Instagram, Link as LinkIcon, Linkedin, Mail, Music2, Twitter, Youtube } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { socialLinksAPI } from '../services/api'
 import BrandLockup from './BrandLockup'
 
+const defaultSocialPlatforms = ['YouTube', 'Instagram', 'TikTok', 'LinkedIn', 'Facebook']
+
 const getSocialIcon = (label) => {
   const name = label.toLowerCase()
   if (name.includes('instagram')) return Instagram
+  if (name.includes('tiktok')) return Music2
   if (name.includes('facebook')) return Facebook
   if (name.includes('linkedin')) return Linkedin
   if (name.includes('youtube')) return Youtube
@@ -20,13 +23,23 @@ const getSocialIcon = (label) => {
 const SiteFooter = () => {
   const { pathname } = useLocation()
   const isLandingPage = pathname === '/'
-  const [socialLinks, setSocialLinks] = useState([])
+  const [socialLinks, setSocialLinks] = useState(defaultSocialPlatforms.map((label) => ({ label, url: '' })))
 
   useEffect(() => {
     let active = true
     socialLinksAPI.getAll()
       .then(({ data }) => {
-        if (active) setSocialLinks(data.data || [])
+        if (!active) return
+
+        const configuredLinks = data.data || []
+        const defaultLinks = defaultSocialPlatforms.map((label) => {
+          const configuredLink = configuredLinks.find((link) => link.label.toLowerCase() === label.toLowerCase())
+          return { label, url: configuredLink?.url || '' }
+        })
+        const customLinks = configuredLinks.filter((link) =>
+          !defaultSocialPlatforms.some((label) => label.toLowerCase() === link.label.toLowerCase())
+        )
+        setSocialLinks([...defaultLinks, ...customLinks])
       })
       .catch((error) => {
         console.error('Failed to load footer social links', error)
@@ -81,10 +94,21 @@ const SiteFooter = () => {
           </div>
         </div>
 
-        {socialLinks.length > 0 ? (
-          <nav aria-label="Social media links" className="mt-8 flex flex-wrap items-center gap-3">
+        <nav aria-label="Social media links" className="mt-8 flex flex-wrap items-center gap-3">
+          <span className="w-full text-sm font-bold uppercase tracking-[0.12em] text-[var(--text-primary)]">Follow us</span>
             {socialLinks.map(({ label, url }) => {
               const Icon = getSocialIcon(label)
+              const className = `inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[var(--border-soft)] bg-[var(--surface-elevated)] px-3 text-sm font-semibold text-[var(--text-secondary)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-blue)]/50 ${
+                url
+                  ? 'hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)]'
+                  : 'cursor-not-allowed opacity-55'
+              }`
+              const content = <><Icon size={18} aria-hidden="true" /><span>{label}</span></>
+
+              if (!url) {
+                return <span key={label} aria-disabled="true" title={`${label} profile URL not configured`} className={className}>{content}</span>
+              }
+
               return (
                 <motion.a
                   key={`${label}-${url}`}
@@ -96,14 +120,13 @@ const SiteFooter = () => {
                   whileHover={{ y: -3, scale: 1.08, rotate: 4 }}
                   whileTap={{ scale: 0.94 }}
                   transition={{ type: 'spring', stiffness: 400, damping: 17 }}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--surface-elevated)] text-[var(--text-secondary)] transition-colors hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-blue)]/50"
+                  className={className}
                 >
-                  <Icon size={18} aria-hidden="true" />
+                  {content}
                 </motion.a>
               )
             })}
-          </nav>
-        ) : null}
+        </nav>
 
         <div className="mt-9 flex flex-col gap-3 border-t border-[var(--border-soft)] pt-5 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} NextStep AI. All rights reserved.</p>
