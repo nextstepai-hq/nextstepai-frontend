@@ -116,6 +116,7 @@ export const certificateAPI = {
   download: (id, format = 'pdf') =>
     api.get(`/certificates/${id}/download`, {
       params: { format },
+      headers: { Accept: 'application/json' },
       responseType: 'blob',
     }),
 }

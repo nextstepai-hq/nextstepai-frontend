@@ -7,6 +7,18 @@ import BrandLockup from './BrandLockup'
 
 const defaultSocialPlatforms = ['YouTube', 'Instagram', 'TikTok', 'LinkedIn', 'Facebook']
 
+const getSocialBrandColor = (label) => {
+  const name = label.toLowerCase()
+  if (name.includes('youtube')) return '#FF0000'
+  if (name.includes('instagram')) return '#E4405F'
+  if (name.includes('tiktok')) return '#25F4EE'
+  if (name.includes('linkedin')) return '#0A66C2'
+  if (name.includes('facebook')) return '#1877F2'
+  if (name.includes('twitter') || name === 'x') return '#000000'
+  if (name.includes('github')) return '#181717'
+  return '#2563EB'
+}
+
 const getSocialIcon = (label) => {
   const name = label.toLowerCase()
   if (name.includes('instagram')) return Instagram
@@ -98,15 +110,17 @@ const SiteFooter = () => {
           <span className="w-full text-sm font-bold uppercase tracking-[0.12em] text-[var(--text-primary)]">Follow us</span>
             {socialLinks.map(({ label, url }) => {
               const Icon = getSocialIcon(label)
-              const className = `inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[var(--border-soft)] bg-[var(--surface-elevated)] px-3 text-sm font-semibold text-[var(--text-secondary)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-blue)]/50 ${
+              const className = 'inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[var(--border-soft)] bg-[var(--surface-elevated)] px-3 text-sm font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--social-brand-color)] hover:text-[var(--social-brand-color)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-blue)]/50'
+              const style = { '--social-brand-color': getSocialBrandColor(label) }
+              const linkClassName = `${className} ${
                 url
-                  ? 'hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)]'
-                  : 'cursor-not-allowed opacity-55'
+                  ? ''
+                  : 'cursor-not-allowed opacity-60'
               }`
               const content = <><Icon size={18} aria-hidden="true" /><span>{label}</span></>
 
               if (!url) {
-                return <span key={label} aria-disabled="true" title={`${label} profile URL not configured`} className={className}>{content}</span>
+                return <span key={label} aria-disabled="true" title={`${label} profile URL not configured`} className={linkClassName} style={style}>{content}</span>
               }
 
               return (
@@ -120,7 +134,8 @@ const SiteFooter = () => {
                   whileHover={{ y: -3, scale: 1.08, rotate: 4 }}
                   whileTap={{ scale: 0.94 }}
                   transition={{ type: 'spring', stiffness: 400, damping: 17 }}
-                  className={className}
+                  className={linkClassName}
+                  style={style}
                 >
                   {content}
                 </motion.a>

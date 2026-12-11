@@ -180,10 +180,18 @@ const CertificatesPage = () => {
 
       window.setTimeout(() => window.URL.revokeObjectURL(url), 1000)
     } catch (error) {
-      toast.error(
-        error.response?.data?.message ||
-          `Failed to download ${format.toUpperCase()}`
-      )
+      let message = error.response?.data?.message
+
+      if (error.response?.data instanceof Blob) {
+        try {
+          const errorBody = JSON.parse(await error.response.data.text())
+          message = errorBody.message || message
+        } catch {
+          // Keep the generic download message when the server returns a non-JSON error.
+        }
+      }
+
+      toast.error(message || `Failed to download ${format.toUpperCase()}`)
     } finally {
       setDownloading('')
     }
@@ -456,7 +464,7 @@ const CertificatesPage = () => {
                     />
 
                     {/* Safe content area */}
-                    <div className="absolute inset-[13%_12%_12%] z-10 flex flex-col">
+                    <div className="absolute inset-[15%_14%] z-10 flex flex-col">
                       {/* Three-column header */}
                       <header className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3">
                         <div className="flex min-w-0 items-center">
