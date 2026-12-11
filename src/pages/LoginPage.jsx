@@ -48,7 +48,7 @@ const LoginPage = () => {
     <AuthShell
       title="Sign in"
       subtitle="Use your email and password to access your workspace."
-
+      promo
       footer={
         <p className="text-center text-sm text-[var(--text-secondary)]">
           No account?{' '}
@@ -58,9 +58,9 @@ const LoginPage = () => {
         </p>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-3">
         <div>
-          <label htmlFor="login-email" className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">
+          <label htmlFor="login-email" className="mb-1 block text-sm font-medium text-[var(--text-secondary)]">
             Email
           </label>
           <input
@@ -69,14 +69,14 @@ const LoginPage = () => {
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="input-field"
+            className="input-field py-2.5"
             placeholder="you@company.com"
             required
           />
         </div>
 
         <div>
-          <label htmlFor="login-password" className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">
+          <label htmlFor="login-password" className="mb-1 block text-sm font-medium text-[var(--text-secondary)]">
             Password
           </label>
           <div className="relative">
@@ -86,7 +86,7 @@ const LoginPage = () => {
               autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="input-field pr-11"
+              className="input-field py-2.5 pr-11"
               placeholder="••••••••"
               required
             />
@@ -101,7 +101,7 @@ const LoginPage = () => {
           </div>
         </div>
 
-        <button type="submit" disabled={loading} className="btn-primary mt-2 w-full justify-center py-3">
+        <button type="submit" disabled={loading} className="btn-primary mt-1 w-full justify-center py-2.5">
           {loading ? 'Signing in…' : 'Sign in'}
         </button>
 
@@ -121,7 +121,7 @@ const LoginPage = () => {
           </div>
         </div>
 
-        <button type="button" onClick={handleGoogleLogin} className="btn-secondary w-full justify-center py-3">
+        <button type="button" onClick={handleGoogleLogin} className="btn-secondary w-full justify-center py-2.5">
           <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
             <path
               fill="currentColor"

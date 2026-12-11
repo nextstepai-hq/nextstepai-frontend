@@ -8,7 +8,6 @@ import {
   BookOpen,
   Check,
   ChevronDown,
-  Map,
   Menu,
   Search,
   Sparkles,
@@ -16,7 +15,7 @@ import {
   X,
 } from 'lucide-react'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
-import BrandLogo from '../components/BrandLogo'
+import BrandLockup from '../components/BrandLockup'
 import useAuthStore from '../store/authStore'
 
 const phrases = [
@@ -94,10 +93,11 @@ const LandingPage = () => {
       <header className="conversion-header">
         <div className="conversion-container conversion-nav">
           <Link to="/" className="conversion-brand" aria-label="NextStep AI home" onClick={closeMenu}>
-            <BrandLogo className="conversion-brand__logo" alt="" />
-            <span>
-              NextStep <span className="conversion-brand__ai">AI</span>
-            </span>
+            <BrandLockup
+              className="gap-[10px]"
+              logoClassName="h-[42px] w-[42px] object-contain"
+              textClassName="text-xl font-[850] tracking-[-0.7px] whitespace-nowrap"
+            />
           </Link>
 
           <nav
@@ -221,44 +221,42 @@ const LandingPage = () => {
             </motion.div>
 
             <div className="conversion-problem-grid">
-              <motion.article
-                className="conversion-problem-card"
+              <motion.figure
+                className="conversion-problem-visual"
                 initial={prefersReducedMotion ? false : 'hidden'}
                 whileInView="visible"
                 viewport={{ once: true, margin: '-50px' }}
                 variants={riseIn}
+                whileHover={prefersReducedMotion ? undefined : { y: -5, scale: 1.01 }}
               >
-                <span className="conversion-problem-card__icon" aria-hidden="true"><Search size={21} /></span>
-                <span className="conversion-card-label">Without a clear plan</span>
-                <h3>You&apos;re working hard, but guessing.</h3>
-                <p>
-                  You want a job, but job descriptions can feel like a long list of requirements with
-                  no obvious starting point.
-                </p>
-                <ul className="conversion-bullets">
-                  <li><span className="conversion-bullet-icon">×</span> Unsure which required skills you&apos;re missing</li>
-                  <li><span className="conversion-bullet-icon">×</span> Random tutorials with no learning order</li>
-                  <li><span className="conversion-bullet-icon">×</span> No clear way to measure your progress</li>
-                </ul>
-              </motion.article>
+                <img
+                  src="/home/section1.png"
+                  alt="Career roadmap illustration with skill gap analysis, learning milestones, and progress tracking"
+                  loading="lazy"
+                />
+              </motion.figure>
 
               <motion.article
-                className="conversion-problem-card conversion-problem-card--dark"
+                className="conversion-problem-card conversion-problem-card--dark conversion-problem-card--split"
                 initial={prefersReducedMotion ? false : 'hidden'}
                 whileInView="visible"
                 viewport={{ once: true, margin: '-50px' }}
                 transition={{ delay: 0.1 }}
                 variants={riseIn}
               >
-                <span className="conversion-problem-card__icon conversion-problem-card__icon--positive" aria-hidden="true"><Target size={21} /></span>
-                <span className="conversion-card-label">A more focused approach</span>
-                <h3>Know what to improve next.</h3>
-                <p>NextStep AI helps turn a broad career goal into smaller, actionable learning steps.</p>
-                <ul className="conversion-bullets">
-                  <li><span className="conversion-bullet-icon"><Check size={13} /></span> Understand potential skill gaps against your target role</li>
-                  <li><span className="conversion-bullet-icon"><Check size={13} /></span> Follow a personalized roadmap in a sensible order</li>
-                  <li><span className="conversion-bullet-icon"><Check size={13} /></span> Practice, track milestones, and see your progress</li>
-                </ul>
+                <div className="conversion-problem-story">
+                  <div className="conversion-problem-story__heading">
+                    <span className="conversion-problem-card__icon conversion-problem-card__icon--positive" aria-hidden="true"><Target size={20} /></span>
+                    <span className="conversion-card-label">A more focused approach</span>
+                  </div>
+                  <h3>Know what to improve next.</h3>
+                  <p>Turn your career goal into a clear learning plan—without guessing.</p>
+                  <ul className="conversion-bullets">
+                    <li><span className="conversion-bullet-icon"><Check size={13} /></span> Identify skills your target role needs</li>
+                    <li><span className="conversion-bullet-icon"><Check size={13} /></span> Follow a personalized learning roadmap</li>
+                    <li><span className="conversion-bullet-icon"><Check size={13} /></span> Practice, track milestones, and measure progress</li>
+                  </ul>
+                </div>
               </motion.article>
             </div>
           </div>
@@ -347,23 +345,31 @@ const LandingPage = () => {
 
             <div className="conversion-steps">
               {[
-                { icon: Search, title: 'Identify your skill gaps', text: 'Choose your target role and review the skills to focus on based on your current experience and the role’s requirements.' },
-                { icon: BookOpen, title: 'Learn, practice, and test', text: 'Follow learning resources, complete practical tasks, take quizzes, and keep track of completed milestones.' },
-                { icon: Award, title: 'Complete your roadmap', text: 'Review your progress and earn a certificate of completion when you meet the platform’s requirements.' },
-              ].map(({ icon: Icon, title, text }, index) => (
+                { icon: Search, image: '/home/identify1.jpeg', imageAlt: 'Illustration of identifying skill gaps for a target career', title: 'Identify your skill gaps', text: 'Choose your target role and review the skills to focus on based on your current experience and the role’s requirements.' },
+                { icon: BookOpen, image: '/home/learn2.jpeg', imageAlt: 'Illustration of learning, practicing, and testing new skills', title: 'Learn, practice, and test', text: 'Follow learning resources, complete practical tasks, take quizzes, and keep track of completed milestones.' },
+                { icon: Award, image: '/home/complete3.jpeg', imageAlt: 'Illustration of completing a career roadmap and earning a certificate', title: 'Complete your roadmap', text: 'Review your progress and earn a certificate of completion when you meet the platform’s requirements.' },
+              ].map(({ icon: Icon, image, imageAlt, title, text }, index) => (
                 <motion.article
                   className="conversion-step"
                   key={title}
-                  initial={prefersReducedMotion ? false : 'hidden'}
-                  whileInView="visible"
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 28, scale: 0.97 }}
+                  whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
                   viewport={{ once: true, margin: '-50px' }}
-                  transition={{ delay: index * 0.1 }}
-                  variants={riseIn}
+                  transition={{ duration: 0.6, delay: index * 0.45, ease: 'easeOut' }}
                 >
                   <div className="conversion-step__top">
                     <span className={`conversion-step__icon conversion-step__icon--${index + 1}`}><Icon size={21} /></span>
                     <span className="conversion-step__number">0{index + 1}</span>
                   </div>
+                  <motion.div
+                    className="conversion-step__visual"
+                    initial={prefersReducedMotion ? false : { opacity: 0, clipPath: 'inset(0 100% 0 0)' }}
+                    whileInView={prefersReducedMotion ? undefined : { opacity: 1, clipPath: 'inset(0 0 0 0)' }}
+                    viewport={{ once: true, margin: '-40px' }}
+                    transition={{ duration: 0.75, delay: 0.18 + index * 0.45, ease: 'easeOut' }}
+                  >
+                    <img src={image} alt={imageAlt} loading="lazy" />
+                  </motion.div>
                   <h3>{title}</h3>
                   <p>{text}</p>
                 </motion.article>
@@ -388,20 +394,42 @@ const LandingPage = () => {
 
             <div className="conversion-outcomes">
               {[
-                { icon: Target, title: 'Clear priorities', text: 'Know which skills to focus on first.' },
-                { icon: Map, title: 'Personal roadmap', text: 'Follow an ordered plan instead of guessing.' },
-                { icon: BookOpen, title: 'Practice & quizzes', text: 'Check your understanding as you learn.' },
-                { icon: Award, title: 'Visible milestones', text: 'Track completion and see your progress.' },
-              ].map(({ icon: Icon, title, text }, index) => (
+                {
+                  image: '/home/directions_section/clear1.jpeg',
+                  imageAlt: 'Learner identifying skills and setting clear priorities',
+                  title: 'Clear priorities',
+                  text: 'Know which skills to focus on first.',
+                },
+                {
+                  image: '/home/directions_section/personal2.jpeg',
+                  imageAlt: 'Learner following a structured personal roadmap',
+                  title: 'Personal roadmap',
+                  text: 'Follow an ordered plan instead of guessing.',
+                },
+                {
+                  image: '/home/directions_section/practice3.jpeg',
+                  imageAlt: 'Learner practicing skills and completing learning exercises',
+                  title: 'Practice & quizzes',
+                  text: 'Check your understanding as you learn.',
+                },
+                {
+                  image: '/home/directions_section/visibal4.jpeg',
+                  imageAlt: 'Learner celebrating completed milestones and progress',
+                  title: 'Visible milestones',
+                  text: 'Track completion and see your progress.',
+                },
+              ].map(({ image, imageAlt, title, text }, index) => (
                 <motion.article
                   className="conversion-outcome"
                   key={title}
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-40px' }}
-                  transition={{ duration: 0.45, delay: index * 0.08 }}
+                  transition={{ duration: 0.55, delay: index * 0.12 }}
                 >
-                  <span className="conversion-outcome__icon"><Icon size={21} /></span>
+                  <div className="conversion-outcome__image">
+                    <img src={image} alt={imageAlt} loading="lazy" decoding="async" />
+                  </div>
                   <h3>{title}</h3>
                   <p>{text}</p>
                 </motion.article>

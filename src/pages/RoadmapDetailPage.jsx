@@ -257,7 +257,7 @@ const RoadmapDetailPage = () => {
         </div>
 
         <div ref={learningResourcesRef} className="order-1 min-w-0 scroll-mt-24 xl:order-2">
-          <SectionCard className="xl:sticky xl:top-24">
+          <SectionCard className="min-w-0 xl:sticky xl:top-24">
             <div className="mb-5 flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--brand-sky)] text-[var(--brand-charcoal)]">
                 <Play size={20} />
@@ -362,13 +362,11 @@ const RoadmapDetailPage = () => {
 
                 {selectedVideo ? (
                   <div className="mt-5">
-                    <div className="aspect-video overflow-hidden rounded-[1.5rem] border border-[var(--border-soft)] bg-black">
+                    <div className="relative aspect-video w-full min-w-0 overflow-hidden rounded-[1.5rem] border border-[var(--border-soft)] bg-black">
                       <iframe
-                        width="100%"
-                        height="100%"
+                        className="absolute inset-0 block h-full w-full border-0"
                         src={`https://www.youtube.com/embed/${selectedVideo.video_id}?autoplay=0&modestbranding=1&rel=0`}
                         title={selectedVideo.title}
-                        frameBorder="0"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowFullScreen
                       />

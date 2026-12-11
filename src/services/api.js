@@ -202,6 +202,10 @@ export const announcementsAPI = {
   getAll: () => api.get('/announcements'),
 }
 
+export const socialLinksAPI = {
+  getAll: () => api.get('/social-links'),
+}
+
 export const roadmapTemplateAPI = {
   getPublished: () => api.get('/roadmap-templates'),
 }

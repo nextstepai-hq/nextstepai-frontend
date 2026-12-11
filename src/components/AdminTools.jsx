@@ -265,7 +265,9 @@ const AdminTools = ({ role }) => {
       {module === 'settings' ? <form onSubmit={saveSettings} className="grid gap-4 sm:grid-cols-2">
         {[
           ['site_name', 'Site name'], ['support_email', 'Support email'], ['support_url', 'Support URL'], ['maintenance_notice', 'Maintenance notice'],
-        ].map(([key, label]) => <label key={key} className="text-sm font-semibold">{label}{key === 'maintenance_notice' ? <textarea rows={4} className="input-field mt-1 w-full" value={settings[key] || ''} onChange={(event) => setSettings({ ...settings, [key]: event.target.value })} /> : <input className="input-field mt-1 w-full" type={key === 'support_email' ? 'email' : 'text'} value={settings[key] || ''} onChange={(event) => setSettings({ ...settings, [key]: event.target.value })} />}</label>)}
+          ['social_link_1_label', 'Social link 1 name'], ['social_link_1_url', 'Social link 1 URL'],
+          ['social_link_2_label', 'Social link 2 name'], ['social_link_2_url', 'Social link 2 URL'],
+        ].map(([key, label]) => <label key={key} className="text-sm font-semibold">{label}{key === 'maintenance_notice' ? <textarea rows={4} className="input-field mt-1 w-full" value={settings[key] || ''} onChange={(event) => setSettings({ ...settings, [key]: event.target.value })} /> : <input className="input-field mt-1 w-full" type={key.endsWith('_url') || key === 'support_url' ? 'url' : key === 'support_email' ? 'email' : 'text'} value={settings[key] || ''} onChange={(event) => setSettings({ ...settings, [key]: event.target.value })} />}</label>)}
         <div className="sm:col-span-2"><button type="submit" className="btn-primary">Save settings</button></div>
       </form> : null}
 

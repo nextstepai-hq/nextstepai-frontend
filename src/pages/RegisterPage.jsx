@@ -74,7 +74,7 @@ const RegisterPage = () => {
     <AuthShell
       title="Create account"
       subtitle="Add your details below. You can change your profile later."
-
+      promo
       footer={
         <p className="text-center text-sm text-[var(--text-secondary)]">
           Already registered?{' '}
@@ -84,9 +84,9 @@ const RegisterPage = () => {
         </p>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="register-name" className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">
+          <label htmlFor="register-name" className="mb-1 block text-sm font-medium text-[var(--text-secondary)]">
             Full name
           </label>
           <input
@@ -95,14 +95,14 @@ const RegisterPage = () => {
             autoComplete="name"
             value={formData.name}
             onChange={updateField('name')}
-            className="input-field"
+            className="input-field py-2.5"
             placeholder="Alex Morgan"
             required
           />
         </div>
 
         <div>
-          <label htmlFor="register-email" className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">
+          <label htmlFor="register-email" className="mb-1 block text-sm font-medium text-[var(--text-secondary)]">
             Email
           </label>
           <input
@@ -111,14 +111,14 @@ const RegisterPage = () => {
             autoComplete="email"
             value={formData.email}
             onChange={updateField('email')}
-            className="input-field"
+            className="input-field py-2.5"
             placeholder="you@company.com"
             required
           />
         </div>
 
         <div>
-          <label htmlFor="register-password" className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">
+          <label htmlFor="register-password" className="mb-1 block text-sm font-medium text-[var(--text-secondary)]">
             Password
           </label>
           <div className="relative">
@@ -128,7 +128,7 @@ const RegisterPage = () => {
               autoComplete="new-password"
               value={formData.password}
               onChange={updateField('password')}
-              className="input-field pr-11"
+              className="input-field py-2.5 pr-11"
               placeholder="At least 8 characters"
               required
               minLength={8}
@@ -145,7 +145,7 @@ const RegisterPage = () => {
         </div>
 
         <div>
-          <label htmlFor="register-confirm" className="mb-1.5 block text-sm font-medium text-[var(--text-secondary)]">
+          <label htmlFor="register-confirm" className="mb-1 block text-sm font-medium text-[var(--text-secondary)]">
             Confirm password
           </label>
           <div className="relative">
@@ -155,7 +155,7 @@ const RegisterPage = () => {
               autoComplete="new-password"
               value={formData.confirmPassword}
               onChange={updateField('confirmPassword')}
-              className="input-field pr-11"
+              className="input-field py-2.5 pr-11"
               placeholder="Repeat password"
               required
               minLength={8}
@@ -171,11 +171,11 @@ const RegisterPage = () => {
           </div>
         </div>
 
-        <button type="submit" disabled={loading} className="btn-primary mt-2 w-full justify-center py-3">
+        <button type="submit" disabled={loading} className="btn-primary mt-1 w-full justify-center py-2.5 sm:col-span-2">
           {loading ? 'Creating account…' : 'Create account'}
         </button>
 
-        <div className="relative py-2">
+        <div className="relative py-2 sm:col-span-2">
           <div className="absolute inset-0 flex items-center" aria-hidden="true">
             <div className="w-full border-t border-[var(--border-soft)]" />
           </div>
@@ -184,7 +184,7 @@ const RegisterPage = () => {
           </div>
         </div>
 
-        <button type="button" onClick={handleGoogleLogin} className="btn-secondary w-full justify-center py-3">
+        <button type="button" onClick={handleGoogleLogin} className="btn-secondary w-full justify-center py-2.5 sm:col-span-2">
           <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
             <path
               fill="currentColor"

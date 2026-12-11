@@ -41,6 +41,7 @@ function AppContent() {
   const prefersReducedMotion = useReducedMotion()
   const [videoUnavailable, setVideoUnavailable] = useState(false)
   const showVideoBackground = pathname !== '/' && isDark
+  const isAuthPage = ['/login', '/register', '/forgot-password', '/reset-password', '/auth/google/callback'].includes(pathname)
 
   return (
     <>
@@ -113,7 +114,7 @@ function AppContent() {
           </Routes>
         </div>
         <GettingStartedTour />
-        <SiteFooter />
+        {!isAuthPage ? <SiteFooter /> : null}
       </div>
     </>
   )
