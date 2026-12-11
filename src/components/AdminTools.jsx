@@ -13,8 +13,16 @@ const moduleOptions = [
   { id: 'media', label: 'Media library', roles: ['admin', 'super_admin', 'content_manager'] },
   { id: 'communications', label: 'Announcements', roles: ['admin', 'super_admin'] },
   { id: 'settings', label: 'Platform settings', roles: ['admin', 'super_admin'] },
+  { id: 'social-links', label: 'Footer social links', roles: ['admin', 'super_admin'] },
   { id: 'audit-logs', label: 'Audit log', roles: ['admin', 'super_admin'] },
   { id: 'reports', label: 'Reports', roles: ['admin', 'super_admin', 'content_manager', 'instructor'] },
+]
+
+const socialLinkSettings = [
+  ['social_link_1_label', 'Social link 1 name'],
+  ['social_link_1_url', 'Social link 1 URL'],
+  ['social_link_2_label', 'Social link 2 name'],
+  ['social_link_2_url', 'Social link 2 URL'],
 ]
 
 const apiByModule = {
@@ -29,9 +37,9 @@ const emptyObject = (module) => {
   return { title: '', target_role: '', description: '', experience_level: 'entry', stages: [{ title: '', description: '', skill_names: [], course_ids: [], prerequisite_stage_ids: [] }], status: 'draft' }
 }
 
-const AdminTools = ({ role }) => {
+const AdminTools = ({ role, initialModule }) => {
   const options = moduleOptions.filter((item) => item.roles.includes(role))
-  const [module, setModule] = useState(options[0]?.id || '')
+  const [module, setModule] = useState(initialModule || options[0]?.id || '')
   const [rows, setRows] = useState([])
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(false)
@@ -57,7 +65,7 @@ const AdminTools = ({ role }) => {
       else if (module === 'communications') {
         setTemplates((await adminAPI.getNotificationTemplates()).data.data || [])
         setRows([])
-      } else if (module === 'settings') {
+      } else if (module === 'settings' || module === 'social-links') {
         const response = await adminAPI.getSettings()
         setSettings(Object.fromEntries((response.data.data || []).map((item) => [item.key, item.value || ''])))
         setRows([])
@@ -152,14 +160,17 @@ const AdminTools = ({ role }) => {
     }
   }
 
-  const saveSettings = async (event) => {
+  const saveSettings = async (event, keys) => {
     event.preventDefault()
     try {
-      await adminAPI.updateSettings(settings)
-      toast.success('Platform settings saved')
+      const settingsToSave = keys
+        ? Object.fromEntries(keys.map((key) => [key, settings[key] || '']))
+        : settings
+      await adminAPI.updateSettings(settingsToSave)
+      toast.success(keys ? 'Footer social links saved' : 'Platform settings saved')
       await loadModule()
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to save settings')
+      toast.error(error.response?.data?.message || `Failed to save ${keys ? 'footer social links' : 'settings'}`)
     }
   }
 
@@ -265,10 +276,13 @@ const AdminTools = ({ role }) => {
       {module === 'settings' ? <form onSubmit={saveSettings} className="grid gap-4 sm:grid-cols-2">
         {[
           ['site_name', 'Site name'], ['support_email', 'Support email'], ['support_url', 'Support URL'], ['maintenance_notice', 'Maintenance notice'],
-          ['social_link_1_label', 'Social link 1 name'], ['social_link_1_url', 'Social link 1 URL'],
-          ['social_link_2_label', 'Social link 2 name'], ['social_link_2_url', 'Social link 2 URL'],
         ].map(([key, label]) => <label key={key} className="text-sm font-semibold">{label}{key === 'maintenance_notice' ? <textarea rows={4} className="input-field mt-1 w-full" value={settings[key] || ''} onChange={(event) => setSettings({ ...settings, [key]: event.target.value })} /> : <input className="input-field mt-1 w-full" type={key.endsWith('_url') || key === 'support_url' ? 'url' : key === 'support_email' ? 'email' : 'text'} value={settings[key] || ''} onChange={(event) => setSettings({ ...settings, [key]: event.target.value })} />}</label>)}
         <div className="sm:col-span-2"><button type="submit" className="btn-primary">Save settings</button></div>
+      </form> : null}
+      {module === 'social-links' ? <form onSubmit={(event) => saveSettings(event, socialLinkSettings.map(([key]) => key))} className="grid gap-4 sm:grid-cols-2">
+        <p className="text-sm text-[var(--text-secondary)] sm:col-span-2">Add up to two social profiles. Use a recognizable name such as Instagram, Facebook, LinkedIn, YouTube, X, GitHub, or Website to show its matching icon in the footer.</p>
+        {socialLinkSettings.map(([key, label]) => <label key={key} className="text-sm font-semibold">{label}<input className="input-field mt-1 w-full" type={key.endsWith('_url') ? 'url' : 'text'} maxLength={key.endsWith('_label') ? 40 : undefined} value={settings[key] || ''} onChange={(event) => setSettings({ ...settings, [key]: event.target.value })} placeholder={key.endsWith('_url') ? 'https://example.com/your-profile' : 'e.g. Instagram'} /></label>)}
+        <div className="sm:col-span-2"><button type="submit" className="btn-primary">Save footer links</button></div>
       </form> : null}
 
       {module === 'communications' ? <div className="grid gap-6 lg:grid-cols-2">
@@ -310,7 +324,7 @@ const AdminTools = ({ role }) => {
         {report ? Object.entries(report).filter(([key]) => key !== 'range').map(([key, value]) => <div key={key} className="rounded-2xl bg-[var(--surface)] p-4"><p className="mb-2 font-bold capitalize">{key.replaceAll('_', ' ')}</p><pre className="max-h-60 overflow-auto whitespace-pre-wrap break-words text-xs text-[var(--text-secondary)]">{JSON.stringify(value, null, 2)}</pre></div>) : <p>Loading report…</p>}
       </div> : null}
 
-      {!['settings', 'communications', 'reports'].includes(module) ? renderRows() : null}
+      {!['settings', 'social-links', 'communications', 'reports'].includes(module) ? renderRows() : null}
     </SectionCard>
   )
 }

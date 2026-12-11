@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Users, Award, Map, Activity, Trash2, Search, LayoutDashboard, ShieldCheck, Settings, Database, ClipboardCheck, Plus, X, BookOpen, Eye, Ban, CheckCircle } from 'lucide-react'
+import { Users, Award, Map, Activity, Trash2, Search, LayoutDashboard, ShieldCheck, Settings, Database, ClipboardCheck, Plus, X, BookOpen, Eye, Ban, CheckCircle, Share2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { adminAPI } from '../services/api'
 import { EmptyState, LoadingScreen, PageContainer, PageIntro, SectionCard, StatCard } from '../components/AppShell'
@@ -360,6 +360,7 @@ const AdminDashboard = () => {
     { id: 'quizzes', icon: ClipboardCheck, label: 'Quiz Management', roles: ['admin', 'super_admin', 'content_manager', 'instructor'] },
     { id: 'reviews', icon: ClipboardCheck, label: 'Practice Reviews', roles: ['admin', 'super_admin', 'instructor', 'support_agent'] },
     { id: 'operations', icon: Settings, label: 'CMS & Reports', roles: ['admin', 'super_admin', 'content_manager', 'instructor'] },
+    { id: 'social-links', icon: Share2, label: 'Footer Social Links', roles: ['admin', 'super_admin'] },
   ].filter((item) => item.roles.includes(role))
 
   return (
@@ -1060,6 +1061,11 @@ const AdminDashboard = () => {
           {activeTab === 'operations' ? (
             <motion.div key="operations" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}>
               <AdminTools role={role} />
+            </motion.div>
+          ) : null}
+          {activeTab === 'social-links' ? (
+            <motion.div key="social-links" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}>
+              <AdminTools role={role} initialModule="social-links" />
             </motion.div>
           ) : null}
         </AnimatePresence>
