@@ -4,7 +4,6 @@ import { LogOut, User, Pencil, Trophy, Map, BarChart3, Award, Home, Menu, X, Fil
 import { motion } from 'framer-motion'
 import useAuthStore from '../store/authStore'
 import ThemeToggle from './ThemeToggle'
-import BrandLockup from './BrandLockup'
 
 const Navbar = () => {
   const { user, logout } = useAuthStore()
@@ -37,7 +36,11 @@ const Navbar = () => {
       <div className="page-shell px-4 py-4 sm:px-6">
         <div className="flex items-center justify-between gap-4">
           <Link to="/dashboard" className="rounded-full transition-transform hover:scale-[1.02]" aria-label="Go to dashboard">
-            <BrandLockup />
+            <img
+              src="/nextstepmain.png"
+              alt="NextStep AI"
+              className="h-12 w-auto max-w-[190px] object-contain sm:h-14"
+            />
           </Link>
 
           <div className="hidden items-center lg:flex gap-6">

@@ -296,7 +296,7 @@ const LandingPage = () => {
               transition={{ duration: 0.55 }}
             >
               <span className="conversion-preview__float conversion-preview__float--one" aria-hidden="true"><Check size={13} /> HTML &amp; CSS</span>
-              <span className="conversion-preview__float conversion-preview__float--two" aria-hidden="true"><Sparkles size={13} /> Learn next</span>
+              <span className="conversion-preview__float conversion-preview__float--two" aria-hidden="true"><Sparkles size={13} /> Learn More</span>
               <div className="conversion-preview">
               <div className="conversion-preview__top">
                 <span className="conversion-preview__brand">
