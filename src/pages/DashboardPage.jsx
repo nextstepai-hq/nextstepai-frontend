@@ -22,6 +22,11 @@ const staggerContainer = {
   }
 }
 
+const cardVariant = {
+  hidden: { opacity: 0, y: 24, scale: 0.96 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.5, ease: "easeOut" } }
+}
+
 const DashboardPage = () => {
   const { language } = useLearningLanguage()
 
@@ -169,29 +174,42 @@ const DashboardPage = () => {
         </motion.section>
 
         {/* Quick Actions Grid */}
-        <motion.div data-tour="dashboard-actions" variants={fadeUp} className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <motion.div data-tour="dashboard-actions" variants={staggerContainer} className="grid grid-cols-2 gap-4 md:grid-cols-4 sm:gap-5">
           {[
-            { label: 'Analyze Skills', link: '/analyze', image: '/dashboardimages/analyzeskills.jpeg', tour: 'analyze' },
-            { label: 'Roadmaps', link: '/roadmaps', image: '/dashboardimages/roadmaps.jpeg', tour: 'roadmaps' },
-            { label: 'Resume', link: '/resume-builder', image: '/dashboardimages/resumebuilder.jpeg', tour: 'resume' },
-            { label: 'Certificates', link: '/certificates', image: '/dashboardimages/certificates.jpeg', tour: 'certificates' },
+            { label: 'Analyze Skills', description: 'Find your skill gaps', link: '/analyze', image: '/dashboardimages/analyzeskills.jpeg', tour: 'analyze', tint: 'from-blue-500/15 via-blue-400/5 to-transparent', accent: 'from-blue-500 to-sky-400', hover: 'hover:border-blue-400/60 hover:shadow-blue-500/20' },
+            { label: 'Roadmaps', description: 'Guided learning paths', link: '/roadmaps', image: '/dashboardimages/roadmaps.jpeg', tour: 'roadmaps', tint: 'from-emerald-500/15 via-emerald-400/5 to-transparent', accent: 'from-emerald-500 to-teal-400', hover: 'hover:border-emerald-400/60 hover:shadow-emerald-500/20' },
+            { label: 'Resume', description: 'ATS-friendly builder', link: '/resume-builder', image: '/dashboardimages/resumebuilder.jpeg', tour: 'resume', tint: 'from-orange-500/15 via-orange-400/5 to-transparent', accent: 'from-orange-500 to-amber-400', hover: 'hover:border-orange-400/60 hover:shadow-orange-500/20' },
+            { label: 'Certificates', description: 'Credentials you earned', link: '/certificates', image: '/dashboardimages/certificates.jpeg', tour: 'certificates', tint: 'from-violet-500/15 via-violet-400/5 to-transparent', accent: 'from-violet-500 to-purple-400', hover: 'hover:border-violet-400/60 hover:shadow-violet-500/20' },
           ].map((item) => (
-            <Link
-              key={item.label}
-              to={item.link}
-              data-tour={`dashboard-${item.tour}`}
-              className="group overflow-hidden rounded-[1.5rem] border border-[var(--border-soft)] bg-[var(--surface-elevated)] transition-all hover:-translate-y-1 hover:border-[var(--border-strong)] hover:shadow-lg"
-            >
-              <img
-                src={item.image}
-                alt=""
-                aria-hidden="true"
-                loading="lazy"
-                decoding="async"
-                className="h-24 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-              />
-              <span className="block px-3 py-3 text-center text-sm font-bold text-[var(--text-primary)]">{item.label}</span>
-            </Link>
+            <motion.div key={item.label} variants={cardVariant} whileHover={{ y: -6 }} whileTap={{ scale: 0.98 }} className="h-full">
+              <Link
+                to={item.link}
+                data-tour={`dashboard-${item.tour}`}
+                className={`group relative flex h-56 w-full flex-col overflow-hidden rounded-[1.5rem] border border-[var(--border-soft)] bg-[var(--surface-elevated)] shadow-sm transition-shadow duration-300 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-blue)] sm:h-64 ${item.hover}`}
+              >
+                <span aria-hidden="true" className={`absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r ${item.accent}`}></span>
+                <div className={`relative flex h-36 shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br sm:h-44 ${item.tint}`}>
+                  <img
+                    src={item.image}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full"></span>
+                </div>
+                <div className="flex flex-1 items-center justify-between gap-2 px-4 py-3">
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-bold text-[var(--text-primary)] sm:text-base">{item.label}</span>
+                    <span className="mt-0.5 block truncate text-[11px] font-medium text-[var(--text-secondary)] sm:text-xs">{item.description}</span>
+                  </span>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--surface)] text-[var(--text-secondary)] transition-all duration-300 group-hover:border-transparent group-hover:bg-[var(--brand-blue)] group-hover:text-white">
+                    <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5" />
+                  </span>
+                </div>
+              </Link>
+            </motion.div>
           ))}
         </motion.div>
 
