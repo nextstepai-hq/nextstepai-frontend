@@ -89,9 +89,18 @@ const DashboardPage = () => {
         
         {/* Hero Welcome Banner */}
         <motion.div variants={fadeUp}>
-          <div data-tour="dashboard-welcome" className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1a1d21] via-[var(--brand-charcoal)] to-[#2a3038] p-8 md:p-12 text-white shadow-2xl">
-            <div className="absolute top-0 right-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5 pointer-events-none"></div>
-            <div className="absolute -top-32 -right-32 w-96 h-96 bg-[var(--brand-blue)] rounded-full mix-blend-screen filter blur-[100px] opacity-20 animate-pulse"></div>
+          <div data-tour="dashboard-welcome" className="relative overflow-hidden rounded-[2rem] bg-[var(--brand-charcoal)] p-8 text-white shadow-2xl ring-1 ring-white/10 md:p-12">
+            <img
+              src="/dashboardimages/dashboard1.png"
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full object-cover"
+              decoding="async"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#14171b]/95 via-[#14171b]/75 to-[#14171b]/25"></div>
+            <div className="absolute inset-0 bg-gradient-to-t from-[#14171b]/60 via-transparent to-transparent"></div>
+            <div className="pointer-events-none absolute top-0 right-0 z-[1] h-full w-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5"></div>
+            <div className="pointer-events-none absolute -top-32 -right-32 z-[1] h-96 w-96 rounded-full bg-[var(--brand-blue)] opacity-20 mix-blend-screen blur-[100px] filter animate-pulse"></div>
             
             <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
               <div className="max-w-2xl">
@@ -119,16 +128,16 @@ const DashboardPage = () => {
 
               {/* Mini Stats in Banner */}
               <div className="grid grid-cols-2 gap-3 w-full md:w-auto mt-6 md:mt-0">
-                <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm transition-transform hover:scale-105">
-                  <Zap className="text-[var(--brand-orange)] mb-2" size={24} />
-                  <span className="text-2xl font-black">{stats?.xp || 0}</span>
-                  <span className="text-xs font-semibold text-white/60 uppercase tracking-wider">Total XP</span>
-                </div>
-                <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm transition-transform hover:scale-105">
-                  <Calendar className="text-[var(--brand-lilac)] mb-2" size={24} />
-                  <span className="text-2xl font-black">{stats?.streak || 0}</span>
-                  <span className="text-xs font-semibold text-white/60 uppercase tracking-wider">Day Streak</span>
-                </div>
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-white/20 bg-black/35 p-4 shadow-lg backdrop-blur-md transition-transform hover:scale-105">
+                <Zap className="text-[var(--brand-orange)] mb-2" size={24} />
+                <span className="text-2xl font-black">{stats?.xp || 0}</span>
+                <span className="text-xs font-semibold text-white/70 uppercase tracking-wider">Total XP</span>
+              </div>
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-white/20 bg-black/35 p-4 shadow-lg backdrop-blur-md transition-transform hover:scale-105">
+                <Calendar className="text-[var(--brand-lilac)] mb-2" size={24} />
+                <span className="text-2xl font-black">{stats?.streak || 0}</span>
+                <span className="text-xs font-semibold text-white/70 uppercase tracking-wider">Day Streak</span>
+              </div>
               </div>
             </div>
           </div>
