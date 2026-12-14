@@ -35,7 +35,7 @@ const Navbar = () => {
     <motion.nav data-tour="main-navigation" initial={{ y: -100 }} animate={{ y: 0 }} transition={{ duration: 0.5, ease: "easeOut" }} className="sticky top-0 z-50 border-b border-[var(--border-soft)] bg-[var(--surface)]/80 backdrop-blur-md">
       <div className="page-shell px-4 py-4 sm:px-6">
         <div className="flex items-center justify-between gap-4">
-          <Link to="/dashboard" className="rounded-full transition-transform hover:scale-[1.02]" aria-label="Go to dashboard">
+          <Link to="/" className="rounded-full transition-transform hover:scale-[1.02]" aria-label="Go to homepage" title="Homepage">
             <img
               src="/nextstepmain.png"
               alt="NextStep AI"

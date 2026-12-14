@@ -35,9 +35,9 @@
     }
   },
   "/certificate/certificate-border.png": {
-    "width": 3840,
-    "height": 2400,
-    "blur": "data:image/webp;base64,UklGRoABAABXRUJQVlA4WAoAAAAQAAAAEwAADAAAQUxQSMoAAAANgCPZtmpln/u+u7v/j1vmGhIyDWLmwzQoMneI3N3dnfv8vSlExARU6r2zP2GBoOb/9/bW593B9t3P9/e1b5XoaLLFHKnFqvERFuF2UhG/cazSUNfaHuj+B9p/d6BxMX/ptfwSIGoQidx6/2U/AnHoiiLo5yZz3XFAoh4AErPzwSmYFLHV/9py+s0g6hD+bVVrDXdn9A99EfTt99Zn/2YiwgXXEFL8ulO8WhkYfl53fkDkAJjnp8axPja6FPPZ7dUCGIC/jU/2dlAGVlA4IJAAAABQBACdASoUAA0APxFwsFAsJiSisAgBgCIJbACdL1yBrAk5UoKBWVPlRJsAAP6Wvfb52kYKfStZYVK7K0TE21E16PGBgCMwDKO64MnoUsUGR/9RzrWCGBgBbM+TQULNTeRzgcS63lCCmGEkTH9K7lp6mt6eQNdNENGf1V9OLGYS0NSqRdeLNZA6lgykhxYAAAA=",
+    "width": 3000,
+    "height": 2000,
+    "blur": "data:image/webp;base64,UklGRi4BAABXRUJQVlA4WAoAAAAQAAAAEwAADAAAQUxQSLIAAAABuS5E9D8At7Zt1cq693wX3CI6oJnfBVYBoUeubVADHTg5kbtzJOLWEDEBE8ABPS/ED2QJEgeXCFFx5AOmrDl0B6YmAEj+iDBqWs8xPFq0I3P4P3PzPgDiF0SJ+FXRAPz6AlOi8OUHkFWhOEFHA/DnBkJJwLVPgHEoDnj2DnA/yoBPCmiYAOEKMjXpAoA6mFBgoD4BHbOWPTM1TpjEAVnos2AGcGWdqlN1DhmCylxi1p0AVlA4IFYAAADwAgCdASoUAA0APxFysFAsJqSisAgBgCIJbAC7AC0kAAD+6KQeyne3oHdje4NCBUgdeemZdIN8HjRX5ayhEsGMA9Byc+nkyv0bGimTFXYUvrqXCTAAAA==",
     "variants": {
       "webp": [
         {
@@ -65,6 +65,41 @@
         {
           "width": 1200,
           "url": "/certificate/opt/certificate-border-1200.avif"
+        }
+      ]
+    }
+  },
+  "/certificate/certificate-border1.png": {
+    "width": 3840,
+    "height": 2400,
+    "blur": "data:image/webp;base64,UklGRoABAABXRUJQVlA4WAoAAAAQAAAAEwAADAAAQUxQSMoAAAANgCPZtmpln/u+u7v/j1vmGhIyDWLmwzQoMneI3N3dnfv8vSlExARU6r2zP2GBoOb/9/bW593B9t3P9/e1b5XoaLLFHKnFqvERFuF2UhG/cazSUNfaHuj+B9p/d6BxMX/ptfwSIGoQidx6/2U/AnHoiiLo5yZz3XFAoh4AErPzwSmYFLHV/9py+s0g6hD+bVVrDXdn9A99EfTt99Zn/2YiwgXXEFL8ulO8WhkYfl53fkDkAJjnp8axPja6FPPZ7dUCGIC/jU/2dlAGVlA4IJAAAABQBACdASoUAA0APxFwsFAsJiSisAgBgCIJbACdL1yBrAk5UoKBWVPlRJsAAP6Wvfb52kYKfStZYVK7K0TE21E16PGBgCMwDKO64MnoUsUGR/9RzrWCGBgBbM+TQULNTeRzgcS63lCCmGEkTH9K7lp6mt6eQNdNENGf1V9OLGYS0NSqRdeLNZA6lgykhxYAAAA=",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/certificate/opt/certificate-border1-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/certificate/opt/certificate-border1-800.webp"
+        },
+        {
+          "width": 1200,
+          "url": "/certificate/opt/certificate-border1-1200.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/certificate/opt/certificate-border1-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/certificate/opt/certificate-border1-800.avif"
+        },
+        {
+          "width": 1200,
+          "url": "/certificate/opt/certificate-border1-1200.avif"
         }
       ]
     }
