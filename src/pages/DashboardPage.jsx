@@ -178,8 +178,8 @@ const DashboardPage = () => {
           {[
             { label: 'Analyze Skills', description: 'Find your skill gaps', link: '/analyze', image: '/dashboardimages/analyzeskills.png', tour: 'analyze', tint: 'from-blue-500/15 via-blue-400/5 to-transparent', accent: 'from-blue-500 to-sky-400', hover: 'hover:border-blue-400/60 hover:shadow-blue-500/20' },
             { label: 'Roadmaps', description: 'Guided learning paths', link: '/roadmaps', image: '/dashboardimages/roadmaps.jpeg', tour: 'roadmaps', tint: 'from-emerald-500/15 via-emerald-400/5 to-transparent', accent: 'from-emerald-500 to-teal-400', hover: 'hover:border-emerald-400/60 hover:shadow-emerald-500/20' },
-            { label: 'Resume', description: 'ATS-friendly builder', link: '/resume-builder', image: '/dashboardimages/resumebuilder.png', tour: 'resume', tint: 'from-orange-500/15 via-orange-400/5 to-transparent', accent: 'from-orange-500 to-amber-400', hover: 'hover:border-orange-400/60 hover:shadow-orange-500/20' },
-            { label: 'Certificates', description: 'Credentials you earned', link: '/certificates', image: '/dashboardimages/certificates.png', tour: 'certificates', tint: 'from-violet-500/15 via-violet-400/5 to-transparent', accent: 'from-violet-500 to-purple-400', hover: 'hover:border-violet-400/60 hover:shadow-violet-500/20' },
+            { label: 'Resume', description: 'ATS-friendly builder', link: '/resume-builder', image: '/dashboardimages/resumebuilder.jpeg', tour: 'resume', tint: 'from-orange-500/15 via-orange-400/5 to-transparent', accent: 'from-orange-500 to-amber-400', hover: 'hover:border-orange-400/60 hover:shadow-orange-500/20' },
+            { label: 'Certificates', description: 'Credentials you earned', link: '/certificates', image: '/dashboardimages/certificates.jpeg', tour: 'certificates', tint: 'from-violet-500/15 via-violet-400/5 to-transparent', accent: 'from-violet-500 to-purple-400', hover: 'hover:border-violet-400/60 hover:shadow-violet-500/20' },
           ].map((item) => (
             <motion.div key={item.label} variants={cardVariant} whileHover={{ y: -6 }} whileTap={{ scale: 0.98 }} className="h-full">
               <Link
