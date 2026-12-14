@@ -145,33 +145,6 @@
       ]
     }
   },
-  "/dashboardimages/certificates.jpeg": {
-    "width": 992,
-    "height": 1019,
-    "blur": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAABQBACdASoUABQAPxF+tlWsJ6SjKAgBgCIJZQAAKvK3JH3zabULYOXjvvAAAP7tXHk/eI7mn3kyZ2BYlN3BP5UOcnlsmdf9xplXev9mM8Rvmv/qhvIEue2/PeEBzKXF2TncD6MFt2Duc+X7/fcgV2hm/1/kUzS+EFeFrjiFCi4AAA==",
-    "variants": {
-      "webp": [
-        {
-          "width": 400,
-          "url": "/dashboardimages/opt/certificates-400.webp"
-        },
-        {
-          "width": 800,
-          "url": "/dashboardimages/opt/certificates-800.webp"
-        }
-      ],
-      "avif": [
-        {
-          "width": 400,
-          "url": "/dashboardimages/opt/certificates-400.avif"
-        },
-        {
-          "width": 800,
-          "url": "/dashboardimages/opt/certificates-800.avif"
-        }
-      ]
-    }
-  },
   "/dashboardimages/certificates.png": {
     "width": 992,
     "height": 1019,
@@ -230,41 +203,6 @@
         {
           "width": 1200,
           "url": "/dashboardimages/opt/dashboard1-1200.avif"
-        }
-      ]
-    }
-  },
-  "/dashboardimages/resumebuilder.jpeg": {
-    "width": 1236,
-    "height": 800,
-    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAgCdASoUAA0APxFysFAsJqSisAgBgCIJZwAAhAwAAP7uAhQshFgVuXaPejhq81q2S+DzWPeLPRlL61gLB2E+XJar8ewJNMvObYf3k2AAAA==",
-    "variants": {
-      "webp": [
-        {
-          "width": 400,
-          "url": "/dashboardimages/opt/resumebuilder-400.webp"
-        },
-        {
-          "width": 800,
-          "url": "/dashboardimages/opt/resumebuilder-800.webp"
-        },
-        {
-          "width": 1200,
-          "url": "/dashboardimages/opt/resumebuilder-1200.webp"
-        }
-      ],
-      "avif": [
-        {
-          "width": 400,
-          "url": "/dashboardimages/opt/resumebuilder-400.avif"
-        },
-        {
-          "width": 800,
-          "url": "/dashboardimages/opt/resumebuilder-800.avif"
-        },
-        {
-          "width": 1200,
-          "url": "/dashboardimages/opt/resumebuilder-1200.avif"
         }
       ]
     }

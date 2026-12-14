@@ -47,7 +47,7 @@ const formatBytes = (bytes) =>
     ? `${(bytes / (1024 * 1024)).toFixed(2)} MB`
     : `${Math.round(bytes / 1024)} KB`
 
-async function optimizeImage(filePath, manifest, stats) {
+async function optimizeImage(filePath, manifest, stats, baseSlugOverride) {
   const relativePath = path.relative(publicDir, filePath)
   const publicUrl = toPublicUrl(filePath)
   const sourceStat = await stat(filePath)
@@ -79,7 +79,7 @@ async function optimizeImage(filePath, manifest, stats) {
 
   const optDir = path.join(path.dirname(filePath), 'opt')
   await mkdir(optDir, { recursive: true })
-  const baseSlug = slugify(path.parse(filePath).name)
+  const baseSlug = baseSlugOverride || slugify(path.parse(filePath).name)
 
   let outputBytes = 0
   for (const format of ['webp', ...(generateAvif ? ['avif'] : [])]) {
@@ -124,8 +124,23 @@ async function main() {
 
   const manifest = {}
   const stats = { generated: 0, skipped: 0 }
+
+  // Files like "photo.jpeg" and "photo.png" in the same folder share a slug;
+  // suffix colliding slugs with their extension so variants never overwrite
+  // each other.
+  const slugCounts = new Map()
   for (const filePath of files) {
-    await optimizeImage(filePath, manifest, stats)
+    const key = `${path.dirname(filePath)}|${slugify(path.parse(filePath).name)}`
+    slugCounts.set(key, (slugCounts.get(key) || 0) + 1)
+  }
+
+  for (const filePath of files) {
+    const parsed = path.parse(filePath)
+    const slugKey = `${path.dirname(filePath)}|${slugify(parsed.name)}`
+    const baseSlug = slugCounts.get(slugKey) > 1
+      ? `${slugify(parsed.name)}-${parsed.ext.replace('.', '').toLowerCase()}`
+      : undefined
+    await optimizeImage(filePath, manifest, stats, baseSlug)
   }
 
   const sortedManifest = Object.fromEntries(

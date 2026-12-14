@@ -100,8 +100,8 @@ const DashboardPage = () => {
               src="/dashboardimages/dashboard1.png"
               alt=""
               priority
+              fill
               sizes="(max-width: 1280px) 100vw, 1280px"
-              className="absolute inset-0"
               imgClassName="h-full w-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#14171b]/95 via-[#14171b]/75 to-[#14171b]/25"></div>

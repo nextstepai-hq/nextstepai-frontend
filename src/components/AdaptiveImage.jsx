@@ -22,6 +22,7 @@ const AdaptiveImage = ({
   imgClassName = '',
   sizes = '(max-width: 768px) 100vw, 1200px',
   priority = false,
+  fill = false,
   placeholder = true,
   reserveAspect = false,
   width,
@@ -41,7 +42,7 @@ const AdaptiveImage = ({
     : style
 
   return (
-    <span className={`relative block overflow-hidden ${className}`} style={rootStyle}>
+    <span className={`${fill ? 'absolute inset-0' : 'relative'} block overflow-hidden ${className}`} style={rootStyle}>
       {showPlaceholder ? (
         <img
           src={entry.blur}
