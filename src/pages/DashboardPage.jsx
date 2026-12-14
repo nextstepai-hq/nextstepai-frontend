@@ -99,7 +99,7 @@ const DashboardPage = () => {
                   <Sparkles size={14} /> Learner dashboard
                 </div>
                 <h1 className="text-4xl font-extrabold sm:text-5xl tracking-tight mb-4">
-                  Welcome back, {user?.name?.split(' ')[0] || 'Learner'}
+                  Welcome , {user?.name?.split(' ')[0] || 'Learner'}
                 </h1>
                 <p className="text-lg leading-relaxed text-white/80 mb-8 max-w-xl">
                   Ready to level up? Your learning language is set to <span className="text-white font-semibold">{language.label}</span>. Jump back into your path.
