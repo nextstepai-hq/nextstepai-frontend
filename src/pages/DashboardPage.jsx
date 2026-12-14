@@ -6,6 +6,7 @@ import toast from 'react-hot-toast'
 import useAuthStore from '../store/authStore'
 import { announcementsAPI, gamificationAPI, roadmapAPI } from '../services/api'
 import { EmptyState, LoadingScreen, PageContainer } from '../components/AppShell'
+import AdaptiveImage from '../components/AdaptiveImage'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import { useLearningLanguage } from '../components/LanguageProvider'
 
@@ -95,12 +96,13 @@ const DashboardPage = () => {
         {/* Hero Welcome Banner */}
         <motion.div variants={fadeUp}>
           <div data-tour="dashboard-welcome" className="relative overflow-hidden rounded-[2rem] bg-[var(--brand-charcoal)] p-8 text-white shadow-2xl ring-1 ring-white/10 md:p-12">
-            <img
+            <AdaptiveImage
               src="/dashboardimages/dashboard1.png"
               alt=""
-              aria-hidden="true"
-              className="absolute inset-0 h-full w-full object-cover"
-              decoding="async"
+              priority
+              sizes="(max-width: 1280px) 100vw, 1280px"
+              className="absolute inset-0"
+              imgClassName="h-full w-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#14171b]/95 via-[#14171b]/75 to-[#14171b]/25"></div>
             <div className="absolute inset-0 bg-gradient-to-t from-[#14171b]/60 via-transparent to-transparent"></div>
@@ -189,13 +191,12 @@ const DashboardPage = () => {
               >
                 <span aria-hidden="true" className={`absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r ${item.accent}`}></span>
                 <div className={`relative flex h-36 shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br sm:h-44 ${item.tint}`}>
-                  <img
+                  <AdaptiveImage
                     src={item.image}
                     alt=""
-                    aria-hidden="true"
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-105"
+                    sizes="(max-width: 767px) 50vw, 25vw"
+                    className="h-full w-full"
+                    imgClassName="h-full w-full object-contain p-3 group-hover:scale-105"
                   />
                   <span aria-hidden="true" className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full"></span>
                 </div>
@@ -246,13 +247,12 @@ const DashboardPage = () => {
                 >
                   <Link to={`/roadmap/${roadmap.id}`} className="group flex h-full flex-col overflow-hidden rounded-[1.8rem] border border-[var(--border-soft)] bg-[var(--surface-elevated)] shadow-sm transition-shadow duration-300 hover:shadow-xl hover:shadow-[var(--brand-blue)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-blue)]">
                     <div className="relative h-40 shrink-0 overflow-hidden sm:h-44">
-                      <img
+                      <AdaptiveImage
                         src="/dashboardimages/active%20path.png"
                         alt=""
-                        aria-hidden="true"
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                        sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 33vw"
+                        className="h-full w-full"
+                        imgClassName="h-full w-full object-cover group-hover:scale-105"
                       />
                       <span aria-hidden="true" className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full"></span>
                       <span className="absolute right-4 top-4 rounded-full bg-black/45 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm">

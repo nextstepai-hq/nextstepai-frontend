@@ -1,0 +1,650 @@
+{
+  "/certificate/certificate-badge.png": {
+    "width": 5000,
+    "height": 5000,
+    "blur": "data:image/webp;base64,UklGRvgBAABXRUJQVlA4WAoAAAAQAAAAEwAAEwAAQUxQSOIAAAABkKNt27FH1/O+MSvbWoM3YbNLKq7FtlNxBx57Ks90KX+8T/FhDRExAfgaARBDWGOoaG+rwJgQYupWfsWiPw4bRQKEpt/qnHP6rxXxEQrvNOJUXVTflGI8lkmNqW9Mp7Ae4SjMEeKByzC3IIBhI8w+AmDpUefndBDrETKuNOaJ6UUG4sGyoFF1TqO6hMUrlPxX53H6vwTxWOY04vTpUeMRncMCQsZnjUd1YlyjMf2YjoCl5+f8lr6Ulr7o+vT3DixAcSZ1egrnWk1aDoGJ7AzA8AaJBIoIVdmQVYGI+HlFQAR/VlA4IPAAAAAwBwCdASoUABQAPxF6s1QsJ6QjKAqpgCIJbACxHzQ+MIIsFKX+gB+gHWpo0DaFD1Ogb14+UkDb8tjY/tDuH6Ep7wAA/tOeaKc9D4gMdaOK/LzldbIySnb+Fpo4+j0ea8qrbwWsb1v5whEpWOWUfKARXJr/aWsruvOFpJC1tmlTosf06hqtuhl8z400d8aTSpA+bJuzGByuPi+Rpbro0w8BF1b3LpQ+90f6HIBuILISjn/HQYpT37TKMfzpvfJS1f2T3gIIA4GNRA/pYNC00ue/z3xtOWF9aevFJl5EUlKy/iNn96QodBcfy6vqE7c0AAA=",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/certificate/opt/certificate-badge-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/certificate/opt/certificate-badge-800.webp"
+        },
+        {
+          "width": 1200,
+          "url": "/certificate/opt/certificate-badge-1200.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/certificate/opt/certificate-badge-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/certificate/opt/certificate-badge-800.avif"
+        },
+        {
+          "width": 1200,
+          "url": "/certificate/opt/certificate-badge-1200.avif"
+        }
+      ]
+    }
+  },
+  "/certificate/certificate-border.png": {
+    "width": 3840,
+    "height": 2400,
+    "blur": "data:image/webp;base64,UklGRoABAABXRUJQVlA4WAoAAAAQAAAAEwAADAAAQUxQSMoAAAANgCPZtmpln/u+u7v/j1vmGhIyDWLmwzQoMneI3N3dnfv8vSlExARU6r2zP2GBoOb/9/bW593B9t3P9/e1b5XoaLLFHKnFqvERFuF2UhG/cazSUNfaHuj+B9p/d6BxMX/ptfwSIGoQidx6/2U/AnHoiiLo5yZz3XFAoh4AErPzwSmYFLHV/9py+s0g6hD+bVVrDXdn9A99EfTt99Zn/2YiwgXXEFL8ulO8WhkYfl53fkDkAJjnp8axPja6FPPZ7dUCGIC/jU/2dlAGVlA4IJAAAABQBACdASoUAA0APxFwsFAsJiSisAgBgCIJbACdL1yBrAk5UoKBWVPlRJsAAP6Wvfb52kYKfStZYVK7K0TE21E16PGBgCMwDKO64MnoUsUGR/9RzrWCGBgBbM+TQULNTeRzgcS63lCCmGEkTH9K7lp6mt6eQNdNENGf1V9OLGYS0NSqRdeLNZA6lgykhxYAAAA=",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/certificate/opt/certificate-border-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/certificate/opt/certificate-border-800.webp"
+        },
+        {
+          "width": 1200,
+          "url": "/certificate/opt/certificate-border-1200.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/certificate/opt/certificate-border-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/certificate/opt/certificate-border-800.avif"
+        },
+        {
+          "width": 1200,
+          "url": "/certificate/opt/certificate-border-1200.avif"
+        }
+      ]
+    }
+  },
+  "/certificate/Signature.png": {
+    "width": 717,
+    "height": 288,
+    "blur": "data:image/webp;base64,UklGRigBAABXRUJQVlA4WAoAAAAQAAAAEwAABwAAQUxQSHsAAAABgGXbtiln7bJt23ZVbH05+bPVhvS9kj5ERAIYQCBhYBhGAMJoNFiEhO3T42Rpq9WL0zyx/Prp7W2lZjQJ10kuVn/dPH34+T3c7XXyUQdYy+3BwffNTXf3Iuy1GVna0rHOWj4dD63mEEiIQns6igdtwmwU//1Bs0BC/AUAVlA4IIYAAABwBACdASoUAAgAPxFysFAsJqSisAgBgCIJbACdMoR3DqVSCiELTmtQ0PXNeAD+n3XL2CR83Fmk4kWXwNxavSpe+xngWu3vxKar+iwUgSbGPGRMUXzc7uJSZiNyxEb3AmPiFDPuIWIglhGXM8XCgMw1y3zWRnkP8XeZ3KK+atfWlU6CCQAAAA==",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/certificate/opt/signature-400.webp"
+        }
+      ],
+      "avif": []
+    }
+  },
+  "/dashboardimages/active path.png": {
+    "width": 1152,
+    "height": 864,
+    "blur": "data:image/webp;base64,UklGRqIBAABXRUJQVlA4WAoAAAAQAAAAEwAADgAAQUxQSPIAAAABkGzbtmlXc+/Ytp2ibdu28QG2bbtq2yzaybPtkhGd+w8RMQFgJBTMhJ2DEibWRMjRV5wy8cvfIRTaKwfGbHcoHMfARgg7VMwutpXZARBwLO6wAVIa/JZBG76EAmCDw9WVAXetimZU5nxejBIAsKPp6nMCV3D0w1+LERIBsgChFBZHXZoGgjOPg9k0zCnu8uigtdo8LWEpxUNSUYQHgICC4Zxlc7ll30m/wZQqNxcA5DyTcxq//HB19S5Hl4uCUcKk9N3V/+9zJeqegwSEAQ4bj16eB7kJ8CvwEjAL2aYWNku6fXMGO1hTQQltOfBIs4MQFlZQOCCKAAAAUAQAnQEqFAAPAD8RcLBQLCYkorAIAYAiCWYAsO2LkM8I4FjkPkS5fKeKAAD+ca9VtN1n2TSEFwq0543Whs9yIz2OfcFALSePMMQho8ZZ/Kn2i8IpyMpsta0uC1o7RsjwxERCxxJkdMj3ahmWCRS9Vtr1qO3zfE9xfAurxqCiKnbNBfJf5h6iiAAA",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/dashboardimages/opt/active-path-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/dashboardimages/opt/active-path-800.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/dashboardimages/opt/active-path-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/dashboardimages/opt/active-path-800.avif"
+        }
+      ]
+    }
+  },
+  "/dashboardimages/analyzeskills.png": {
+    "width": 1239,
+    "height": 832,
+    "blur": "data:image/webp;base64,UklGRtYBAABXRUJQVlA4WAoAAAAQAAAAEwAADAAAQUxQSOgAAAABkGTbtrFX+35/bNu2a7ZtJzU7bUgHbNVYsm2nCbb59H3feW5DREwAAMgqgOFPxsDhTw5p+VAJrJ/wdZQzUAIDwBg2+83PRPoxQ4U9WfoKf0DppsmWhO9UmpHwWDvsBw4cvN+nYp9IoCdrpb2qhzhIJEghnn7wJP6gtkXaOLEAB/QTz4uCSPRc/41EodMLUN4kkQSerjsj+8oO6RudKAAFl33f5vKDJDLwzQ26F791SuBGP07vL4dDrRW1kb51fBQPBp0jEgQS6dkYsiNE2ZBmDKoxS+99devtsoCiv4caGMAYFIwZY/hfVlA4IMgAAABQBQCdASoUAA0APxFysFAsJqSisAgBgCIJbACdMoR4PoM4Eadt7HTACPA9zIUVO9AltIAA8mbr7aDHm0Ni+nwo4bJVU9tWaPxYBF/9smovHUIPDcdc+hbMMP2ggTk1CBuJQHyiXPpHZr+MOBMlv/qXuOsKMsKEGGaPHuVmjdpqhB3FYDYfZ3qDdwhUB4rzdxsnxdB/k30N7psRq9Gejazq8PJXdgJOcgHnO/Snw3CLJMsQv9EQI+D+iIFFqYUrbhVtKCiHnRgAAA==",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/dashboardimages/opt/analyzeskills-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/dashboardimages/opt/analyzeskills-800.webp"
+        },
+        {
+          "width": 1200,
+          "url": "/dashboardimages/opt/analyzeskills-1200.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/dashboardimages/opt/analyzeskills-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/dashboardimages/opt/analyzeskills-800.avif"
+        },
+        {
+          "width": 1200,
+          "url": "/dashboardimages/opt/analyzeskills-1200.avif"
+        }
+      ]
+    }
+  },
+  "/dashboardimages/certificates.jpeg": {
+    "width": 992,
+    "height": 1019,
+    "blur": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAABQBACdASoUABQAPxF+tlWsJ6SjKAgBgCIJZQAAKvK3JH3zabULYOXjvvAAAP7tXHk/eI7mn3kyZ2BYlN3BP5UOcnlsmdf9xplXev9mM8Rvmv/qhvIEue2/PeEBzKXF2TncD6MFt2Duc+X7/fcgV2hm/1/kUzS+EFeFrjiFCi4AAA==",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/dashboardimages/opt/certificates-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/dashboardimages/opt/certificates-800.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/dashboardimages/opt/certificates-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/dashboardimages/opt/certificates-800.avif"
+        }
+      ]
+    }
+  },
+  "/dashboardimages/certificates.png": {
+    "width": 992,
+    "height": 1019,
+    "blur": "data:image/webp;base64,UklGRjgCAABXRUJQVlA4WAoAAAAQAAAAEwAAFAAAQUxQSBABAAABkKv9//ll788327Ztu9F2HYGbO4Em2/bYVKsxtdk11WPjj8+D3/d3DBExAVA28gGIoNbEJyPP1jTCHUZCieB+9p6/OOTwSwpMhMT5hbUcnc/cBFM7iVh596XPPI/vgmAEqaN59ltfYHMHvnYgJVMTq09DDgOfeNsYBKkh+vgz67XcAWsb0H8EU6/ZrmnW8LO9iaPM1U6gmzWsS4aASitMsIZ/hRCpsDHENGv4wt4SKq1g+8Aa3jU2U2OAEn6rf3c94QhSM88jP1nLNTCQEOjqrlyv13IjDCUCnr+3PE70v3cSICQGSOduiA1uhgFkvp1cBtidfgiGUCAYTv6+twcsD3XpMFAAQEG5RAiciAQBAFZQOCACAQAAMAUAnQEqFAAVAD8RerVTrCekoqgKqYAiCWwAVVSOPZGREJAwob+VpEVLiAx4aL3QGWAA33aiQ5vnRZl1chIYY5psck7VQVlH9Ewrag1dr6CB2gLzTVYwUCZIeNEmw/MCs4ue1a0EvdLo+IabVTOId7th6L1qlWaCQWGc1pcMIFDh5J6c7IRXLC+gSadKox7R2BWbbty+8XwSY4mlHLf5mbg5R2PIgQYQXOB/X/P+5TSvf8Qe5/4RYHxIhAmarijunu5EdqBmErfauqM4RCGZ3TzkGX+pyXiyj/8A7LRXEdcoUZLdRlqU0+kdOupT9f+PvzECN76i8ur/E78CvsO0IAAA",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/dashboardimages/opt/certificates-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/dashboardimages/opt/certificates-800.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/dashboardimages/opt/certificates-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/dashboardimages/opt/certificates-800.avif"
+        }
+      ]
+    }
+  },
+  "/dashboardimages/dashboard1.png": {
+    "width": 1344,
+    "height": 756,
+    "blur": "data:image/webp;base64,UklGRmoBAABXRUJQVlA4WAoAAAAQAAAAEwAACgAAQUxQSLAAAAABgGLb2rLleX53d/9n4P43N6Q5NIme3KNV10SkscgOTUZBc4fPv28KETEBIBAlYkTgRgR5yCkDFImQA0HrNLT1RrvzdpGIS+WNR1PVfuLSb5CwIbR2hed7i+PES1+OSxrsXJqeGFgjiBOvigVl0LS+fHB/eEsQ781SFlB6YjsPxNPj19cfcQxMuU6ksU4/E/8/v/+/xKmYgWKQap1jd2cfxP8vcYQMAEApJKczL4xBAFZQOCCUAAAAEAQAnQEqFAALAD8RcrBQLCakorAIAYAiCUAXYDFy/pIsisTnaItSIQAA9vnhCEK0JSJtaQslCTSMBXRTRGNCygxH4DPP9AwzUBntf21/tvV+NuEdE+1JOphDrIjcwtn7rH/1aIa88hEfhGMDbPByiHgf70VNgQMiGmZLe9eipSonfl84Va0QoxYSrOE0k0uR0AAAAA==",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/dashboardimages/opt/dashboard1-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/dashboardimages/opt/dashboard1-800.webp"
+        },
+        {
+          "width": 1200,
+          "url": "/dashboardimages/opt/dashboard1-1200.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/dashboardimages/opt/dashboard1-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/dashboardimages/opt/dashboard1-800.avif"
+        },
+        {
+          "width": 1200,
+          "url": "/dashboardimages/opt/dashboard1-1200.avif"
+        }
+      ]
+    }
+  },
+  "/dashboardimages/resumebuilder.jpeg": {
+    "width": 1236,
+    "height": 800,
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAgCdASoUAA0APxFysFAsJqSisAgBgCIJZwAAhAwAAP7uAhQshFgVuXaPejhq81q2S+DzWPeLPRlL61gLB2E+XJar8ewJNMvObYf3k2AAAA==",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/dashboardimages/opt/resumebuilder-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/dashboardimages/opt/resumebuilder-800.webp"
+        },
+        {
+          "width": 1200,
+          "url": "/dashboardimages/opt/resumebuilder-1200.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/dashboardimages/opt/resumebuilder-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/dashboardimages/opt/resumebuilder-800.avif"
+        },
+        {
+          "width": 1200,
+          "url": "/dashboardimages/opt/resumebuilder-1200.avif"
+        }
+      ]
+    }
+  },
+  "/dashboardimages/resumebuilder.png": {
+    "width": 1236,
+    "height": 800,
+    "blur": "data:image/webp;base64,UklGRo4BAABXRUJQVlA4WAoAAAAQAAAAEwAADAAAQUxQSNgAAAABgKtt//nl+X5/2bbtGo21yW5q7QBsbK6tzZ1B0/8gqsm27fr9P+kgImICUIq/Wmv+VQD//au0QinQ/NUZmYkGDgaGDVCxmo0tzquy5cPgGHZTYRB5NoQN7puyqjNfJadqxxXA1S7ZPmxflmNXZNGxOA4FLjQ9W3Y/5f30U1KN1jAU4UuTDZ9iFRGrPDvnWrrCYUBmKTwWU8SU8/qd02AfiBpKx2FJvqxWU/YX7hpRABrvfTFFTNnycFYAWrkU9Rxe3z2/PN9NKIw/YB8VFRgcHhkV7a+UBgBWUDggkAAAABAEAJ0BKhQADQA/EXKwUCwmpKKwCAGAIglsALEMcCCmF/tVtDmIpAWAAP6RI4nnPBmOTbhsP1I+SpyIOd8RWkxUhNBvdcBFi5ns6kM/DQueajGPSrhvoQ1ri7/W4t/zLYsM6645q1ESqLwBUj9dR/79KYL0bEB3ZPSIjraKGbrUz6H65USSVHwkWIT8WAAAAA==",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/dashboardimages/opt/resumebuilder-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/dashboardimages/opt/resumebuilder-800.webp"
+        },
+        {
+          "width": 1200,
+          "url": "/dashboardimages/opt/resumebuilder-1200.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/dashboardimages/opt/resumebuilder-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/dashboardimages/opt/resumebuilder-800.avif"
+        },
+        {
+          "width": 1200,
+          "url": "/dashboardimages/opt/resumebuilder-1200.avif"
+        }
+      ]
+    }
+  },
+  "/dashboardimages/roadmaps.jpeg": {
+    "width": 1206,
+    "height": 832,
+    "blur": "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAAAwBACdASoUAA4APxFysFAsJqSisAgBgCIJbACsEf0AQF9agIYMQ2frqQAA/u3gN8IIVkz5oFZfYm6usNAiudYXlwWSkRawE3+1BsdDYEvfEtoqeTy/4exQrDnrqaw42w7giS01BPkcfQRBRobGMh+rEluczc+HXVsF+iarq1mwiDPac4hqoNjSMVMEYa9QZs4iULdPpXfx99TNeRkcCGh77dD3AAAA",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/dashboardimages/opt/roadmaps-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/dashboardimages/opt/roadmaps-800.webp"
+        },
+        {
+          "width": 1200,
+          "url": "/dashboardimages/opt/roadmaps-1200.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/dashboardimages/opt/roadmaps-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/dashboardimages/opt/roadmaps-800.avif"
+        },
+        {
+          "width": 1200,
+          "url": "/dashboardimages/opt/roadmaps-1200.avif"
+        }
+      ]
+    }
+  },
+  "/home/complete3.jpeg": {
+    "width": 1024,
+    "height": 1024,
+    "blur": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADwAwCdASoUABQAPxF6sFKsJ6QiqA1RgCIJQAAFOkRF/J/VQcYkk6yEAP7qlsv7SsC/Axz+ZQ59lXkAAw3RNa4zY9sg3/R9Yeq2ExdTkPyt5sRo+WdD9v5wyR7itdKLy99tbpqwpsz5Ejc/mz+5RVRx014gAAAA",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/home/opt/complete3-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/home/opt/complete3-800.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/home/opt/complete3-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/home/opt/complete3-800.avif"
+        }
+      ]
+    }
+  },
+  "/home/directions_section/clear1.jpeg": {
+    "width": 1024,
+    "height": 1024,
+    "blur": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAABwBACdASoUABQAPxGAt1WsJ6UjKAgBgCIJYwDH5BEk1qQTuv5CcU4xnNnIAAD+6nw+ju4gKWruS4kddETo9V9mwvKXXxjGWFssiIYGoGlUUt0Z5s/4QXLRP0fQUvFM8Pf/+xbdDDPytZwY0N3yAAAA",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/home/directions_section/opt/clear1-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/home/directions_section/opt/clear1-800.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/home/directions_section/opt/clear1-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/home/directions_section/opt/clear1-800.avif"
+        }
+      ]
+    }
+  },
+  "/home/directions_section/personal2.jpeg": {
+    "width": 1024,
+    "height": 1024,
+    "blur": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAQBACdASoUABQAPxF8slSsJ6QjKAqpgCIJZQC/OBEi9MfZvOwGjnx+wAD+7UNYCLRKisUgioGcRAm0NnM8/20yu5QyiZasWiUFcSmbKKs4gelMDqz8RoqJex7S+IbgiKRhwd4fydTLvrbRbnG6xEoCqwScsgAAAAA=",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/home/directions_section/opt/personal2-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/home/directions_section/opt/personal2-800.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/home/directions_section/opt/personal2-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/home/directions_section/opt/personal2-800.avif"
+        }
+      ]
+    }
+  },
+  "/home/directions_section/practice3.jpeg": {
+    "width": 1024,
+    "height": 1024,
+    "blur": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAACQBACdASoUABQAPxF6sFKsJ6QiqA1RgCIJYwDM0BEk2IFCTy/CW7DfKyamOXAA/u1IHj9wvetxSSepxMFerA5rLOiJk308Umllw2gicH9nWvCKmp2z1eG/7CQN2usOfKAjiImAKSAS4/3D3V2erWP2pi9trkTMSdWe0t9VpAAAAA==",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/home/directions_section/opt/practice3-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/home/directions_section/opt/practice3-800.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/home/directions_section/opt/practice3-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/home/directions_section/opt/practice3-800.avif"
+        }
+      ]
+    }
+  },
+  "/home/directions_section/visibal4.jpeg": {
+    "width": 1024,
+    "height": 1024,
+    "blur": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADwAwCdASoUABQAPxGAt1WsJ6UjKAgBgCIJYwDCgBDQVMZQP9CvpE5AAP7qjp9G2gaT3ycEmpMsujqH8eQNoZQt6g37tTCdM0xfc93mXb2yQA/44EYaHM+WH1FlzOlXJJHzeD4uYqH/E8LOWFttoAAA",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/home/directions_section/opt/visibal4-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/home/directions_section/opt/visibal4-800.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/home/directions_section/opt/visibal4-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/home/directions_section/opt/visibal4-800.avif"
+        }
+      ]
+    }
+  },
+  "/home/identify1.jpeg": {
+    "width": 1024,
+    "height": 1024,
+    "blur": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABwBACdASoUABQAPxF+tVWsJ6SjKAgBgCIJYwDCgywAxHARbE779iBhnHP0QAD+6pbL+qYeXbsh6HzQw4pkZLWdV7r6nk8DahW6YKela5/VMTTVQBwaGcq3QV0EY8PXnMdwRDP2kFg0VBbini0OkTUT1rgEnTaXF1d4uC6JGs/6iYz07VALOCAA",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/home/opt/identify1-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/home/opt/identify1-800.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/home/opt/identify1-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/home/opt/identify1-800.avif"
+        }
+      ]
+    }
+  },
+  "/home/learn2.jpeg": {
+    "width": 1024,
+    "height": 1024,
+    "blur": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAADQBACdASoUABQAPxF+t1WsJ6UjKAgBgCIJYwDE2Yx2gIDwuSZsI/mztgQkipjhgAD+6pbL+0q/eXGs9oOXEJ38FiAakZ5c2RoKWNX6Ty5zu0U4sC5Vspl2ub8yoH+S4pPbaVdJfg87SkU7A/2gMfJ/2/Sd0sWORXqaEEt2aLR+dW4OpX4AAA==",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/home/opt/learn2-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/home/opt/learn2-800.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/home/opt/learn2-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/home/opt/learn2-800.avif"
+        }
+      ]
+    }
+  },
+  "/home/section1.png": {
+    "width": 1536,
+    "height": 1024,
+    "blur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACwAwCdASoUAA0APxFysFAsJqSisAgBgCIJYgCdAB6Nhaf7p4lQAAD+5+C+PkQZHZTd9ff69jUM16ZAGv03qXbIO0vUunohI9Cq5+0GJVgzFSou+MX1h4Qh3fXW7hxZJLumn2AA",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/home/opt/section1-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/home/opt/section1-800.webp"
+        },
+        {
+          "width": 1200,
+          "url": "/home/opt/section1-1200.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/home/opt/section1-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/home/opt/section1-800.avif"
+        },
+        {
+          "width": 1200,
+          "url": "/home/opt/section1-1200.avif"
+        }
+      ]
+    }
+  },
+  "/NextStep AI Growth Logo (1).png": {
+    "width": 1254,
+    "height": 1254,
+    "blur": "data:image/webp;base64,UklGRrYBAABXRUJQVlA4WAoAAAAQAAAAEwAAEwAAQUxQSNUAAAABgGNt2zHned9/bLNK5c62WtusUzlp7aRTZaOaKqi1CWsHGs8EG4iICcC/JA6DmRE+AQzraAQoGCP5tB1Yc8eBgxCkt+7vCtXLvBQUREC+++3jvf82E4wQFt09I+67xxIIgVgE69tHtHDlvmQwkx8YzqU6IGo5HgwCwIgviFWLzKk1CXqxRRKZEwmI0Hnu2llfnjvc33Kt906dtYAYcYVtNXWlJQ3lNd3TZYUtOSAAKoNBIVU6TXq52WRUIqBCp5AIYp1aLhJUWlWgUAnBifyIAFCwPwoAVlA4ILoAAAAwBQCdASoUABQAPxF8s1QsJ6QjKAqpgCIJbAC23QAmikiMQwGc9zeQ6FsAKXh85oGSAAD+uQ6kjyq6YNMRpYu63Akvvz5lOFUq/Fmg8Cqz615or33I/SJGP9VjfUzDdAB2O1v73bUX7draEfnnjbmHcDML8xuEIMDS68+E/7avmsovYjDe1ifCPFRsS18wYgyU6ez/8elad7W/buW+saqVLzvVB8e8v7Zudotf/k5M/wQ/pEzpyJQQAAA=",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/opt/nextstep-ai-growth-logo-1-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/opt/nextstep-ai-growth-logo-1-800.webp"
+        },
+        {
+          "width": 1200,
+          "url": "/opt/nextstep-ai-growth-logo-1-1200.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/opt/nextstep-ai-growth-logo-1-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/opt/nextstep-ai-growth-logo-1-800.avif"
+        },
+        {
+          "width": 1200,
+          "url": "/opt/nextstep-ai-growth-logo-1-1200.avif"
+        }
+      ]
+    }
+  },
+  "/nextsteplogo.png": {
+    "width": 598,
+    "height": 450,
+    "blur": "data:image/webp;base64,UklGRsIBAABXRUJQVlA4WAoAAAAQAAAAEwAADgAAQUxQSMMAAAABgGLb2rLlPO+L+wA0uTvJktPcXSbgUGk0qkOEBJUZWHOX5u7wPThTiIgJ4N9i+b8V/mit/SaEliM/CWBAKL5cxPzk3jHVKMZS9qIr/ChM6Kv240bmky55frNk6vvTm9Yiczof+MuwvjpvznNa7sNJFhYQAg5Ut24dPayanq1DAEuJvmpepz7r6roOYgHDjOqOjyzoi3N4HIYBQ9DJqw5B1KXe6wQGsLSqcxuPKx2qDyk/CEkDvRkIIo0jOQh/FEAAAQAAVlA4INgAAADQBQCdASoUAA8APxFysFAsJqSisAgBgCIJbACdMoLUDqAYJn67foA3jPeJCItFL54H1ZvoVPoAAP4UzWewDOa6nggxLNrGGv5ihEm2wYEggHqihdsC1dV2Qz4UcudZ9qi9xDjHOlHYHIIY7LQP5AtUn8d8EnNN42+lT35tqvIaifs08t6bkqXlptc2iVlRVwXJ3jqKcfG0UuUnDuObLCOLAzrnlSKTCOrxgCS1cblTJVD4QEpP89U8Pi+7IEqZv4NsmCkfWc8rTI5Rv+5vNctd4UGp9fWnwAA=",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/opt/nextsteplogo-400.webp"
+        }
+      ],
+      "avif": []
+    }
+  },
+  "/nextstepmain.png": {
+    "width": 1573,
+    "height": 640,
+    "blur": "data:image/webp;base64,UklGRlABAABXRUJQVlA4WAoAAAAQAAAAEwAABwAAQUxQSHcAAAABgFtt2/Lkft83NkAq95SeDODunlSCl1QswQAMwQJs4LACI7CBywoRMQFggvJfQUQNEVNQE/lW9nE1wQBRQIHG+032NsH4rD88PhpP0+cpuH56eb2E7HbRqjcWF6VNEO9br/h+gPGzAnjCJkEXiJmqmogJgCD8EwBWUDggsgAAAFAFAJ0BKhQACAA/EXCwUCwmJKKwCAGAIglsAJ0yhHc3ku8AryvJAB5r3sAieuEcvQV1YAD9Kk6typefRiDEj7zNNFHxQAOkrNCjj329gAaunHEAHwYvH7DQn9qcE/5/5bwEKRCOniSP+N7amuZ8Gr+Laz6AC4oGUOrVO83UjywdWZ834OaWQIgxrx+ZRsUzJhOo4V5afY/2zg/GJ6PP9X1WYfsqi/yb/G6/lP/Jv+tQAAA=",
+    "variants": {
+      "webp": [
+        {
+          "width": 400,
+          "url": "/opt/nextstepmain-400.webp"
+        },
+        {
+          "width": 800,
+          "url": "/opt/nextstepmain-800.webp"
+        },
+        {
+          "width": 1200,
+          "url": "/opt/nextstepmain-1200.webp"
+        }
+      ],
+      "avif": [
+        {
+          "width": 400,
+          "url": "/opt/nextstepmain-400.avif"
+        },
+        {
+          "width": 800,
+          "url": "/opt/nextstepmain-800.avif"
+        },
+        {
+          "width": 1200,
+          "url": "/opt/nextstepmain-1200.avif"
+        }
+      ]
+    }
+  }
+}

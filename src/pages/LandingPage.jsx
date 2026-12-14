@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import BrandLockup from '../components/BrandLockup'
+import AdaptiveImage from '../components/AdaptiveImage'
 import useAuthStore from '../store/authStore'
 
 const phrases = [
@@ -229,10 +230,11 @@ const LandingPage = () => {
                 variants={riseIn}
                 whileHover={prefersReducedMotion ? undefined : { y: -5, scale: 1.01 }}
               >
-                <img
+                <AdaptiveImage
                   src="/home/section1.png"
                   alt="Career roadmap illustration with skill gap analysis, learning milestones, and progress tracking"
-                  loading="lazy"
+                  sizes="(max-width: 900px) 100vw, 50vw"
+                  className="h-full w-full"
                 />
               </motion.figure>
 
@@ -368,7 +370,7 @@ const LandingPage = () => {
                     viewport={{ once: true, margin: '-40px' }}
                     transition={{ duration: 0.75, delay: 0.18 + index * 0.45, ease: 'easeOut' }}
                   >
-                    <img src={image} alt={imageAlt} loading="lazy" />
+                    <AdaptiveImage src={image} alt={imageAlt} sizes="(max-width: 900px) 100vw, 33vw" className="h-full w-full" />
                   </motion.div>
                   <h3>{title}</h3>
                   <p>{text}</p>
@@ -428,7 +430,7 @@ const LandingPage = () => {
                   transition={{ duration: 0.55, delay: index * 0.12 }}
                 >
                   <div className="conversion-outcome__image">
-                    <img src={image} alt={imageAlt} loading="lazy" decoding="async" />
+                    <AdaptiveImage src={image} alt={imageAlt} sizes="(max-width: 900px) 100vw, 33vw" className="h-full w-full" />
                   </div>
                   <h3>{title}</h3>
                   <p>{text}</p>
