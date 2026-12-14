@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Target, Map, Award, Zap, Calendar, ArrowRight, FileText, Sparkles, Compass, Play, Bell, HelpCircle } from 'lucide-react'
+import { Map, Zap, Calendar, ArrowRight, Sparkles, Compass, Play, Bell, HelpCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
 import useAuthStore from '../store/authStore'
 import { announcementsAPI, gamificationAPI, roadmapAPI } from '../services/api'
@@ -171,21 +171,26 @@ const DashboardPage = () => {
         {/* Quick Actions Grid */}
         <motion.div data-tour="dashboard-actions" variants={fadeUp} className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { icon: Target, label: 'Analyze Skills', link: '/analyze', color: 'text-[var(--brand-blue)]', tour: 'analyze' },
-            { icon: Map, label: 'Roadmaps', link: '/roadmaps', color: 'text-[var(--brand-green)]', tour: 'roadmaps' },
-            { icon: FileText, label: 'Resume', link: '/resume-builder', color: 'text-[var(--brand-orange)]', tour: 'resume' },
-            { icon: Award, label: 'Certificates', link: '/certificates', color: 'text-[var(--brand-lilac)]', tour: 'certificates' },
+            { label: 'Analyze Skills', link: '/analyze', image: '/dashboardimages/analyzeskills.jpeg', tour: 'analyze' },
+            { label: 'Roadmaps', link: '/roadmaps', image: '/dashboardimages/roadmaps.jpeg', tour: 'roadmaps' },
+            { label: 'Resume', link: '/resume-builder', image: '/dashboardimages/resumebuilder.jpeg', tour: 'resume' },
+            { label: 'Certificates', link: '/certificates', image: '/dashboardimages/certificates.jpeg', tour: 'certificates' },
           ].map((item) => (
             <Link
               key={item.label}
               to={item.link}
               data-tour={`dashboard-${item.tour}`}
-              className="group flex flex-col items-center justify-center gap-3 rounded-[1.5rem] border border-[var(--border-soft)] bg-[var(--surface-elevated)] p-6 transition-all hover:-translate-y-1 hover:border-[var(--border-strong)] hover:shadow-lg"
+              className="group overflow-hidden rounded-[1.5rem] border border-[var(--border-soft)] bg-[var(--surface-elevated)] transition-all hover:-translate-y-1 hover:border-[var(--border-strong)] hover:shadow-lg"
             >
-              <div className={`rounded-xl bg-[var(--surface)] p-3 shadow-sm transition-transform group-hover:scale-110 ${item.color}`}>
-                <item.icon size={24} />
-              </div>
-              <span className="text-sm font-bold text-[var(--text-primary)]">{item.label}</span>
+              <img
+                src={item.image}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+                className="h-24 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+              <span className="block px-3 py-3 text-center text-sm font-bold text-[var(--text-primary)]">{item.label}</span>
             </Link>
           ))}
         </motion.div>
