@@ -513,7 +513,7 @@ const ResumeBuilderPage = () => {
     const skill = value.trim()
     if (!skill) return
     const currentSkills = editorState.resume_data.skills[field] || []
-    if (currentSkills.some((item) => item.toLowerCase() === skill.toLowerCase())) {
+    if (currentSkills.some((item) => String(item).toLowerCase() === skill.toLowerCase())) {
       setNewSkill((current) => ({ ...current, [field]: '' }))
       return
     }
@@ -543,14 +543,14 @@ const ResumeBuilderPage = () => {
     const item = value.trim()
     if (!item) return
     const currentItems = editorState.resume_data[field] || []
-    if (!currentItems.some((existing) => existing.toLowerCase() === item.toLowerCase())) {
+    if (!currentItems.some((existing) => String(existing).toLowerCase() === item.toLowerCase())) {
       updateResumeData(field, [...currentItems, item])
     }
     setValue('')
   }
 
-  const removeListItem = (field, item) => {
-    updateResumeData(field, editorState.resume_data[field].filter((existing) => existing !== item))
+  const removeListItem = (field, index) => {
+    updateResumeData(field, editorState.resume_data[field].filter((_, itemIndex) => itemIndex !== index))
   }
 
   const showMyResumes = async () => {
@@ -1017,7 +1017,7 @@ const ResumeBuilderPage = () => {
                     <section className="rounded-2xl border border-[var(--border-soft)] bg-[var(--surface)] p-4 sm:p-5">
                       <div className="mb-4 flex items-center gap-3"><div className="rounded-xl bg-[var(--brand-blue)]/10 p-2 text-[var(--brand-blue)]"><UserRound size={18} /></div><div><h3 className="font-bold">Languages</h3><p className="text-xs text-[var(--text-secondary)]">Add each language separately.</p></div></div>
                       <div className="flex flex-wrap gap-2">
-                        {(editorState.resume_data.languages || []).map((language) => <span key={language} className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-blue)]/10 px-3 py-2 text-sm font-semibold">{language}<button type="button" aria-label={`Remove ${language}`} onClick={() => removeListItem('languages', language)} className="text-[var(--text-secondary)] hover:text-red-500"><X size={14} /></button></span>)}
+                        {(editorState.resume_data.languages || []).map((language, index) => <span key={`${language}-${index}`} className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-blue)]/10 px-3 py-2 text-sm font-semibold">{language}<button type="button" aria-label={`Remove ${language}`} onClick={() => removeListItem('languages', index)} className="text-[var(--text-secondary)] hover:text-red-500"><X size={14} /></button></span>)}
                       </div>
                       <div className="mt-4 flex gap-2">
                         <input className="input-field min-w-0" placeholder="e.g. English — Fluent" value={newLanguage} onChange={(event) => setNewLanguage(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addListItem('languages', newLanguage, setNewLanguage) } }} />
@@ -1028,7 +1028,7 @@ const ResumeBuilderPage = () => {
                     <section className="rounded-2xl border border-[var(--border-soft)] bg-[var(--surface)] p-4 sm:p-5">
                       <div className="mb-4 flex items-center gap-3"><div className="rounded-xl bg-[var(--brand-orange)]/12 p-2 text-[var(--brand-orange)]"><Award size={18} /></div><div><h3 className="font-bold">Certifications</h3><p className="text-xs text-[var(--text-secondary)]">Include relevant courses and credentials.</p></div></div>
                       <div className="flex flex-wrap gap-2">
-                        {(editorState.resume_data.certifications || []).map((certification) => <span key={certification} className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-orange)]/10 px-3 py-2 text-sm font-semibold">{certification}<button type="button" aria-label={`Remove ${certification}`} onClick={() => removeListItem('certifications', certification)} className="text-[var(--text-secondary)] hover:text-red-500"><X size={14} /></button></span>)}
+                        {(editorState.resume_data.certifications || []).map((certification, index) => <span key={`${certification}-${index}`} className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-orange)]/10 px-3 py-2 text-sm font-semibold">{certification}<button type="button" aria-label={`Remove ${certification}`} onClick={() => removeListItem('certifications', index)} className="text-[var(--text-secondary)] hover:text-red-500"><X size={14} /></button></span>)}
                       </div>
                       <div className="mt-4 flex gap-2">
                         <input className="input-field min-w-0" placeholder="e.g. Google UX Design Certificate" value={newCertification} onChange={(event) => setNewCertification(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addListItem('certifications', newCertification, setNewCertification) } }} />
@@ -1256,6 +1256,59 @@ const ResumeBuilderPage = () => {
   )
 }
 
+const toFieldText = (value) => {
+  if (value === null || value === undefined) return ''
+  return typeof value === 'string' ? value : typeof value === 'number' || typeof value === 'boolean' ? String(value) : ''
+}
+
+const toMonthValue = (value) => (/^\d{4}-\d{2}/.test(value || '') ? value.slice(0, 7) : '')
+
+// The AI returns list fields in inconsistent shapes (plain strings, or objects
+// such as { language, proficiency } / { title, issuer, year }). Flatten every
+// item to a display string so it is always safe to render as a React child.
+const toListItemText = (item) => {
+  if (item === null || item === undefined) return ''
+  if (typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean') return String(item).trim()
+  if (Array.isArray(item)) return item.map(toListItemText).filter(Boolean).join(' · ')
+  if (typeof item === 'object') return Object.values(item).map(toListItemText).filter(Boolean).join(' · ')
+  return ''
+}
+
+const toStringList = (value) => {
+  if (!value) return []
+  const items = Array.isArray(value) ? value : [value]
+  return items.map(toListItemText).filter(Boolean)
+}
+
+const normalizeSkills = (skills) => {
+  if (Array.isArray(skills)) {
+    return { ...emptyResumeData.skills, hard_skills: toStringList(skills) }
+  }
+  const source = skills && typeof skills === 'object' ? skills : {}
+  return {
+    hard_skills: toStringList(source.hard_skills || source.technical_skills),
+    soft_skills: toStringList(source.soft_skills),
+    tools_technologies: toStringList(source.tools_technologies || source.tools || source.technologies),
+  }
+}
+
+const normalizeEducationItem = (item) => {
+  const source = typeof item === 'string'
+    ? { degree: item }
+    : item && typeof item === 'object' ? item : {}
+  const graduationDate = toFieldText(source.graduation_date || source.graduationDate || source.end_date)
+  return {
+    degree: toFieldText(source.degree || source.title || source.qualification || source.program),
+    institution: toFieldText(source.institution || source.issuer || source.school || source.university),
+    field_of_study: toFieldText(source.field_of_study || source.field || source.major),
+    start_date: toMonthValue(toFieldText(source.start_date || source.startDate)),
+    graduation_date: toMonthValue(graduationDate),
+    description: toFieldText(source.description || source.details),
+    year: toFieldText(source.year || source.graduation_year || graduationDate.slice(0, 4)),
+    gpa_or_honors: toFieldText(source.gpa_or_honors || source.gpa || source.honors),
+  }
+}
+
 const normalizeResume = (resume) => ({
   ...resume,
   meta_data: {
@@ -1267,14 +1320,14 @@ const normalizeResume = (resume) => ({
   resume_data: {
     ...emptyResumeData,
     ...(resume.resume_data || {}),
-    personal_info: {
-      ...emptyResumeData.personal_info,
-      ...(resume.resume_data?.personal_info || {}),
-    },
-    skills: {
-      ...emptyResumeData.skills,
-      ...(resume.resume_data?.skills || {}),
-    },
+    summary: toFieldText(resume.resume_data?.summary),
+    personal_info: Object.fromEntries(
+      Object.keys(emptyResumeData.personal_info).map((field) => [
+        field,
+        toFieldText(resume.resume_data?.personal_info?.[field]),
+      ]),
+    ),
+    skills: normalizeSkills(resume.resume_data?.skills),
     work_experience: resume.resume_data?.work_experience?.length ? resume.resume_data.work_experience.map((item) => ({
       company: '',
       role: '',
@@ -1283,8 +1336,8 @@ const normalizeResume = (resume) => ({
       start_date: '',
       end_date: '',
       duration: '',
-      achievements: [],
       ...item,
+      achievements: toStringList(item?.achievements),
       currently_working: typeof item.currently_working === 'boolean' ? item.currently_working : /present|current/i.test(item.duration || ''),
     })) : [{
       company: '',
@@ -1297,17 +1350,7 @@ const normalizeResume = (resume) => ({
       duration: '',
       achievements: [],
     }],
-    education: resume.resume_data?.education?.length ? resume.resume_data.education.map((item) => ({
-      degree: '',
-      institution: '',
-      field_of_study: '',
-      start_date: '',
-      graduation_date: '',
-      description: '',
-      year: '',
-      gpa_or_honors: '',
-      ...item,
-    })) : [{
+    education: resume.resume_data?.education?.length ? resume.resume_data.education.map(normalizeEducationItem) : [{
       degree: '',
       institution: '',
       field_of_study: '',
@@ -1317,6 +1360,8 @@ const normalizeResume = (resume) => ({
       year: '',
       gpa_or_honors: '',
     }],
+    languages: toStringList(resume.resume_data?.languages),
+    certifications: toStringList(resume.resume_data?.certifications),
   },
 })
 
