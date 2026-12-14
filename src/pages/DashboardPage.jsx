@@ -236,32 +236,47 @@ const DashboardPage = () => {
           ) : (
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {roadmaps.slice(0, 3).map((roadmap, index) => (
-                <motion.div 
-                  key={roadmap.id} 
-                  initial={{ opacity: 0, y: 20 }} 
-                  animate={{ opacity: 1, y: 0 }} 
+                <motion.div
+                  key={roadmap.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 + (index * 0.1) }}
+                  whileHover={{ y: -6 }}
+                  className="h-full"
                 >
-                  <Link to={`/roadmap/${roadmap.id}`} className="group block rounded-[1.8rem] border border-[var(--border-soft)] bg-[var(--surface-elevated)] p-6 transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-[var(--brand-blue)]/5">
-                    <div className="mb-4 flex items-start justify-between gap-3">
-                      <div className="w-12 h-12 rounded-2xl bg-[var(--surface-strong)] flex items-center justify-center text-[var(--text-primary)] shadow-sm group-hover:bg-[var(--brand-blue)] group-hover:text-white transition-colors">
-                        <Map size={20} />
-                      </div>
-                      <span className="rounded-full bg-[var(--surface)] border border-[var(--border-soft)] px-3 py-1 text-xs font-bold text-[var(--text-secondary)]">
+                  <Link to={`/roadmap/${roadmap.id}`} className="group flex h-full flex-col overflow-hidden rounded-[1.8rem] border border-[var(--border-soft)] bg-[var(--surface-elevated)] shadow-sm transition-shadow duration-300 hover:shadow-xl hover:shadow-[var(--brand-blue)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-blue)]">
+                    <div className="relative h-40 shrink-0 overflow-hidden sm:h-44">
+                      <img
+                        src="/dashboardimages/active%20path.png"
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      />
+                      <span aria-hidden="true" className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full"></span>
+                      <span className="absolute right-4 top-4 rounded-full bg-black/45 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm">
                         {roadmap.nodes?.length || 0} Skills
                       </span>
                     </div>
-                    
-                    <h3 className="text-xl font-bold mb-2 line-clamp-1 group-hover:text-[var(--brand-blue)] transition-colors">{roadmap.target_role}</h3>
-                    <p className="text-sm text-[var(--text-secondary)] mb-6">
-                      Last active: {new Date(roadmap.updated_at || roadmap.created_at).toLocaleDateString()}
-                    </p>
-                    
-                    <div className="flex items-center justify-between border-t border-[var(--border-soft)] pt-4 mt-auto">
-                       <span className="text-sm font-semibold text-[var(--text-primary)]">Continue learning</span>
-                       <div className="w-8 h-8 rounded-full bg-[var(--brand-blue)]/10 text-[var(--brand-blue)] flex items-center justify-center group-hover:bg-[var(--brand-blue)] group-hover:text-white transition-colors">
-                         <Play size={14} className="ml-0.5" />
-                       </div>
+                    <div className="flex flex-1 flex-col px-6 pb-6 pt-5">
+                      <div className="mb-4 flex items-start justify-between gap-3">
+                        <div className="w-12 h-12 rounded-2xl bg-[var(--surface-strong)] flex items-center justify-center text-[var(--text-primary)] shadow-sm group-hover:bg-[var(--brand-blue)] group-hover:text-white transition-colors">
+                          <Map size={20} />
+                        </div>
+                      </div>
+
+                      <h3 className="text-xl font-bold mb-2 line-clamp-1 group-hover:text-[var(--brand-blue)] transition-colors">{roadmap.target_role}</h3>
+                      <p className="text-sm text-[var(--text-secondary)] mb-6">
+                        Last active: {new Date(roadmap.updated_at || roadmap.created_at).toLocaleDateString()}
+                      </p>
+
+                      <div className="flex items-center justify-between border-t border-[var(--border-soft)] pt-4 mt-auto">
+                         <span className="text-sm font-semibold text-[var(--text-primary)]">Continue learning</span>
+                         <div className="w-8 h-8 rounded-full bg-[var(--brand-blue)]/10 text-[var(--brand-blue)] flex items-center justify-center group-hover:bg-[var(--brand-blue)] group-hover:text-white transition-all group-hover:scale-110">
+                           <Play size={14} className="ml-0.5" />
+                         </div>
+                      </div>
                     </div>
                   </Link>
                 </motion.div>
