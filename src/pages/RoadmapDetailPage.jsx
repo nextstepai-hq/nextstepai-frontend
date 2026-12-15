@@ -431,7 +431,8 @@ const RoadmapDetailPage = () => {
         <QuizModal
           video={selectedVideo}
           skillName={selectedNode.skill_name || selectedNode.skill || selectedNode.title}
-          progressId={progressByNode.get(String(selectedNode.id))?.id || progressByNode.get(String(selectedNode.id))?._id}
+          progressId={progressByNode.get(String(selectedNode.id))?.progress_id || progressByNode.get(String(selectedNode.id))?.id || progressByNode.get(String(selectedNode.id))?._id || currentProgressId}
+          roadmapId={id}
           nodeId={selectedNode.id}
           onClose={() => setShowQuizModal(false)}
           onSuccess={() => {

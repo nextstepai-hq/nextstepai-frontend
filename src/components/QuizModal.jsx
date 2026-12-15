@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { CheckCircle, XCircle, ChevronRight, HelpCircle, Trophy, RefreshCw, X } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { quizAPI } from '../services/api'
+import { progressAPI, quizAPI } from '../services/api'
 
-const QuizModal = ({ video, skillName, progressId, nodeId, onClose, onSuccess }) => {
+const QuizModal = ({ video, skillName, progressId, roadmapId, nodeId, onClose, onSuccess }) => {
   const [loading, setLoading] = useState(true)
   const [quiz, setQuiz] = useState(null)
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
@@ -51,10 +51,21 @@ const QuizModal = ({ video, skillName, progressId, nodeId, onClose, onSuccess })
 
     setSubmitting(true)
     try {
+      let effectiveProgressId = progressId
+      if (!effectiveProgressId && roadmapId) {
+        const { data: progressData } = await progressAPI.start({ roadmap_id: roadmapId })
+        effectiveProgressId = progressData.data?._id || progressData.data?.id || null
+      }
+      if (!effectiveProgressId) {
+        toast.error('Start this roadmap skill before submitting the quiz.')
+        return
+      }
+
       const { data } = await quizAPI.submit({
         quiz_id: quiz.id,
         answers: quiz.questions.map((_, index) => answers[index] ?? ''),
-        progress_id: progressId,
+        progress_id: effectiveProgressId,
+        roadmap_id: roadmapId,
         node_id: nodeId,
       })
       setResults(data.data)
