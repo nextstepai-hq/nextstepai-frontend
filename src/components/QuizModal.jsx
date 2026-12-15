@@ -53,7 +53,7 @@ const QuizModal = ({ video, skillName, progressId, nodeId, onClose, onSuccess })
     try {
       const { data } = await quizAPI.submit({
         quiz_id: quiz.id,
-        answers,
+        answers: quiz.questions.map((_, index) => answers[index] ?? ''),
         progress_id: progressId,
         node_id: nodeId,
       })
