@@ -49,8 +49,10 @@ const emptyObject = (module) => {
   return { title: '', target_role: '', description: '', experience_level: 'entry', stages: [{ title: '', description: '', skill_names: [], course_ids: [], prerequisite_stage_ids: [] }], status: 'draft' }
 }
 
-const AdminTools = ({ role, initialModule }) => {
-  const options = moduleOptions.filter((item) => item.roles.includes(role))
+const AdminTools = ({ role, initialModule, allowedModules }) => {
+  const options = moduleOptions.filter((item) =>
+    item.roles.includes(role) && (!allowedModules || allowedModules.includes(item.id))
+  )
   const [module, setModule] = useState(initialModule || options[0]?.id || '')
   const [rows, setRows] = useState([])
   const [search, setSearch] = useState('')

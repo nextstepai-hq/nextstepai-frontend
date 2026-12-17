@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Users, Award, Map, Activity, Trash2, Search, LayoutDashboard, ShieldCheck, Settings, Database, ClipboardCheck, Plus, X, BookOpen, Eye, Ban, CheckCircle, Share2 } from 'lucide-react'
+import { Users, Award, Map, Activity, Trash2, Search, LayoutDashboard, ShieldCheck, Settings, Database, ClipboardCheck, Plus, X, BookOpen, Eye, Ban, CheckCircle, Share2, BarChart3 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { adminAPI } from '../services/api'
 import { EmptyState, LoadingScreen, PageContainer, PageIntro, SectionCard, StatCard } from '../components/AppShell'
@@ -359,7 +359,8 @@ const AdminDashboard = () => {
     { id: 'certificates', icon: Award, label: 'Certificates', roles: ['admin', 'super_admin', 'support_agent'] },
     { id: 'quizzes', icon: ClipboardCheck, label: 'Quiz Management', roles: ['admin', 'super_admin', 'content_manager', 'instructor'] },
     { id: 'reviews', icon: ClipboardCheck, label: 'Practice Reviews', roles: ['admin', 'super_admin', 'instructor', 'support_agent'] },
-    { id: 'operations', icon: Settings, label: 'CMS & Reports', roles: ['admin', 'super_admin', 'content_manager', 'instructor'] },
+    { id: 'cms', icon: Database, label: 'CMS', roles: ['admin', 'super_admin', 'content_manager'] },
+    { id: 'reports', icon: BarChart3, label: 'Reports', roles: ['admin', 'super_admin', 'content_manager', 'instructor'] },
     { id: 'social-links', icon: Share2, label: 'Footer Social Links', roles: ['admin', 'super_admin'] },
   ].filter((item) => item.roles.includes(role))
 
@@ -1058,9 +1059,21 @@ const AdminDashboard = () => {
             </motion.div>
           ) : null}
 
-          {activeTab === 'operations' ? (
-            <motion.div key="operations" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}>
-              <AdminTools role={role} />
+          {activeTab === 'cms' ? (
+            <motion.div key="cms" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}>
+              <AdminTools
+                role={role}
+                allowedModules={['career-roles', 'skills', 'roadmap-templates', 'media', 'communications', 'settings']}
+              />
+            </motion.div>
+          ) : null}
+          {activeTab === 'reports' ? (
+            <motion.div key="reports" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}>
+              <AdminTools
+                role={role}
+                initialModule="reports"
+                allowedModules={['resume-analyses', 'quiz-attempts', 'audit-logs', 'reports']}
+              />
             </motion.div>
           ) : null}
           {activeTab === 'social-links' ? (
