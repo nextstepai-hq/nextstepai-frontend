@@ -174,8 +174,10 @@ export const adminAPI = {
   updateRoadmapTemplate: (id, data) => api.put(`/admin/roadmap-templates/${id}`, data),
   archiveRoadmapTemplate: (id) => api.delete(`/admin/roadmap-templates/${id}`),
   getMedia: (params) => api.get('/admin/media', { params }),
-  uploadMedia: (formData) => api.post('/admin/media', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
+  // Optional `config` (e.g. { onUploadProgress }); endpoint and payload unchanged.
+  uploadMedia: (formData, config = {}) => api.post('/admin/media', formData, {
+    ...config,
+    headers: { 'Content-Type': 'multipart/form-data', ...(config.headers || {}) },
   }),
   downloadMedia: (id) => api.get(`/admin/media/${id}/download`, { responseType: 'blob' }),
   deleteMedia: (id) => api.delete(`/admin/media/${id}`),

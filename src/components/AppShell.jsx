@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import { BookOpen, Map, TrendingUp } from 'lucide-react'
+import { BookOpen, Inbox, Map, TrendingUp } from 'lucide-react'
 import BrandLockup from './BrandLockup'
 
 export const pageTransition = {
@@ -63,7 +63,8 @@ export const StatCard = ({ icon: Icon, label, value, tone = 'blue', detail }) =>
   )
 }
 
-export const EmptyState = ({ icon: Icon, title, description, action }) => (
+// `icon` falls back to a default: rendering an undefined component crashes the whole app.
+export const EmptyState = ({ icon: Icon = Inbox, title, description, action }) => (
   <SectionCard className="py-14 text-center">
     <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--surface-strong)] text-[var(--brand-blue)]">
       <Icon size={28} />

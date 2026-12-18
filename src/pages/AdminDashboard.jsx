@@ -1,12 +1,64 @@
 import { useEffect, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Users, Award, Map, Activity, Trash2, Search, LayoutDashboard, ShieldCheck, Settings, Database, ClipboardCheck, Plus, X, BookOpen, Eye, Ban, CheckCircle, Share2, BarChart3 } from 'lucide-react'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { Users, Award, Map, Activity, Trash2, Search, LayoutDashboard, ShieldCheck, Settings, Database, ClipboardCheck, Plus, X, BookOpen, Eye, Ban, CheckCircle, Share2, BarChart3, UserCheck, Layers, ArrowRight, CalendarDays } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { adminAPI } from '../services/api'
-import { EmptyState, LoadingScreen, PageContainer, PageIntro, SectionCard, StatCard } from '../components/AppShell'
+import { EmptyState, PageContainer } from '../components/AppShell'
+import { Skeleton } from '../components/Skeleton'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import useAuthStore from '../store/authStore'
 import AdminTools from '../components/AdminTools'
+import AnimatedNumber from '../components/AnimatedNumber'
+import { AdminHeroGraphic, AdminSectionHeader, AdminStatCard, ConfirmDialog, SkeletonCards, SkeletonRows, StatusBadge, TONES } from '../components/admin/AdminUI'
+
+const ROLE_LABELS = {
+  super_admin: 'Super administrator',
+  admin: 'Administrator',
+  content_manager: 'Content manager',
+  instructor: 'Instructor',
+  support_agent: 'Support agent',
+  user: 'Learner',
+}
+
+const NAV_GROUPS = [
+  { label: 'Workspace', ids: ['overview'] },
+  { label: 'People', ids: ['users', 'reviews', 'certificates'] },
+  { label: 'Learning content', ids: ['content', 'quizzes'] },
+  { label: 'CMS & insights', ids: ['cms', 'reports', 'social-links'] },
+]
+
+/** Animated ring for a real ratio (e.g. active vs all users). */
+const RingChart = ({ value, total, color, label }) => {
+  const reduceMotion = useReducedMotion()
+  const radius = 42
+  const circumference = 2 * Math.PI * radius
+  const ratio = total > 0 ? Math.min(1, value / total) : 0
+  return (
+    <div className="relative h-32 w-32 shrink-0" role="img" aria-label={`${label}: ${value} of ${total}`}>
+      <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
+        <circle cx="50" cy="50" r={radius} fill="none" strokeWidth="10" style={{ stroke: 'var(--surface-strong)' }} />
+        <motion.circle
+          cx="50" cy="50" r={radius} fill="none" strokeWidth="10" strokeLinecap="round"
+          style={{ stroke: color }}
+          strokeDasharray={circumference}
+          initial={{ strokeDashoffset: reduceMotion ? circumference * (1 - ratio) : circumference }}
+          animate={{ strokeDashoffset: circumference * (1 - ratio) }}
+          transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-2xl font-extrabold"><AnimatedNumber value={Math.round(ratio * 100)} suffix="%" /></span>
+        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">{label}</span>
+      </div>
+    </div>
+  )
+}
+
+const panelMotion = {
+  initial: { opacity: 0, y: 14 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.35, ease: 'easeOut' } },
+  exit: { opacity: 0, y: -8, transition: { duration: 0.18 } },
+}
 
 const AdminDashboard = () => {
   useDocumentMeta({
@@ -17,6 +69,22 @@ const AdminDashboard = () => {
 
   const [activeTab, setActiveTab] = useState('overview')
   const role = useAuthStore((state) => state.user?.role || 'user')
+  const adminName = useAuthStore((state) => state.user?.name || '')
+  const reduceMotion = useReducedMotion()
+  // In-app confirmation dialog: { title, message, confirmLabel, tone, input, action(text) }
+  const [confirmRequest, setConfirmRequest] = useState(null)
+  const [confirmBusy, setConfirmBusy] = useState(false)
+
+  const runConfirm = async (text) => {
+    if (!confirmRequest) return
+    setConfirmBusy(true)
+    try {
+      await confirmRequest.action(text)
+    } finally {
+      setConfirmBusy(false)
+      setConfirmRequest(null)
+    }
+  }
   const [stats, setStats] = useState(null)
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
@@ -142,14 +210,20 @@ const AdminDashboard = () => {
     }
   }
 
-  const handleTriggerPasswordReset = async (id) => {
-    if (!window.confirm('Send a password reset email using the existing account recovery workflow?')) return
-    try {
-      const response = await adminAPI.triggerPasswordReset(id)
-      toast.success(response.data.message || 'Password reset email requested')
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to request a password reset')
-    }
+  const handleTriggerPasswordReset = (id) => {
+    setConfirmRequest({
+      title: 'Send a password reset email?',
+      message: 'The user will receive a reset link through the existing account recovery workflow.',
+      confirmLabel: 'Send reset email',
+      action: async () => {
+        try {
+          const response = await adminAPI.triggerPasswordReset(id)
+          toast.success(response.data.message || 'Password reset email requested')
+        } catch (error) {
+          toast.error(error.response?.data?.message || 'Failed to request a password reset')
+        }
+      },
+    })
   }
 
   const fetchReviews = async () => {
@@ -212,30 +286,43 @@ const AdminDashboard = () => {
     }
   }
 
-  const handleRevokeCertificate = async (certificate) => {
-    const reason = window.prompt(`Enter a reason for revoking ${certificate.certificate_code}:`)
-    if (!reason?.trim()) return
-    try {
-      await adminAPI.deleteCertificate(certificate.id, reason.trim())
-      toast.success('Certificate revoked')
-      fetchCertificates()
-      fetchAdminData()
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to revoke certificate')
-    }
+  const handleRevokeCertificate = (certificate) => {
+    setConfirmRequest({
+      title: `Revoke ${certificate.certificate_code}?`,
+      message: 'Verification and downloads will show this certificate as revoked. The reason is recorded in the audit log.',
+      input: 'Reason for revoking',
+      confirmLabel: 'Revoke certificate',
+      tone: 'danger',
+      action: async (reason) => {
+        try {
+          await adminAPI.deleteCertificate(certificate.id, reason)
+          toast.success('Certificate revoked')
+          fetchCertificates()
+          fetchAdminData()
+        } catch (error) {
+          toast.error(error.response?.data?.message || 'Failed to revoke certificate')
+        }
+      },
+    })
   }
 
-  const handleDeleteUser = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this user? This action cannot be undone.')) return
-
-    try {
-      await adminAPI.deleteUser(id)
-      toast.success('User deleted successfully')
-      fetchUsers()
-      fetchAdminData()
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to delete user')
-    }
+  const handleDeleteUser = (id) => {
+    setConfirmRequest({
+      title: 'Delete this user?',
+      message: 'This permanently removes the account and cannot be undone.',
+      confirmLabel: 'Delete user',
+      tone: 'danger',
+      action: async () => {
+        try {
+          await adminAPI.deleteUser(id)
+          toast.success('User deleted successfully')
+          fetchUsers()
+          fetchAdminData()
+        } catch (error) {
+          toast.error(error.response?.data?.message || 'Failed to delete user')
+        }
+      },
+    })
   }
 
   const handleUpdateRole = async (id, newRole) => {
@@ -274,15 +361,22 @@ const AdminDashboard = () => {
     }
   }
 
-  const handleDeleteCourse = async (id) => {
-    if (!window.confirm('Archive this course? Learner records will be preserved and the course will no longer be public.')) return
-    try {
-      await adminAPI.deleteCourse(id)
-      toast.success('Course archived')
-      fetchCourses()
-    } catch (error) {
-      toast.error('Failed to delete course')
-    }
+  const handleDeleteCourse = (id) => {
+    setConfirmRequest({
+      title: 'Archive this course?',
+      message: 'Learner records will be preserved and the course will no longer be public. You can restore it later.',
+      confirmLabel: 'Archive course',
+      tone: 'danger',
+      action: async () => {
+        try {
+          await adminAPI.deleteCourse(id)
+          toast.success('Course archived')
+          fetchCourses()
+        } catch (error) {
+          toast.error('Failed to delete course')
+        }
+      },
+    })
   }
 
   const handleUpdateCourse = async (e) => {
@@ -347,7 +441,23 @@ const AdminDashboard = () => {
 
 
   if (loading) {
-    return <LoadingScreen label="Loading admin dashboard..." />
+    return (
+      <PageContainer>
+        <div className="space-y-6" role="status" aria-label="Loading admin dashboard">
+          <span className="sr-only">Loading admin dashboard…</span>
+          <div className="admin-hero">
+            <Skeleton onDark className="h-7 w-40 rounded-full" />
+            <Skeleton onDark className="mt-5 h-11 w-2/3 max-w-lg" />
+            <Skeleton onDark className="mt-3 h-4 w-1/2 max-w-md" />
+            <div className="mt-6 flex gap-2"><Skeleton onDark className="h-8 w-32 rounded-full" /><Skeleton onDark className="h-8 w-40 rounded-full" /></div>
+          </div>
+          <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
+            <div className="admin-panel hidden space-y-2 lg:block">{Array.from({ length: 7 }, (_, i) => <Skeleton key={i} className="h-11 rounded-2xl" />)}</div>
+            <SkeletonCards count={6} />
+          </div>
+        </div>
+      </PageContainer>
+    )
   }
 
   const isFullAdmin = ['admin', 'super_admin'].includes(role)
@@ -364,101 +474,216 @@ const AdminDashboard = () => {
     { id: 'social-links', icon: Share2, label: 'Footer Social Links', roles: ['admin', 'super_admin'] },
   ].filter((item) => item.roles.includes(role))
 
+  const goTo = (tab) => {
+    setActiveTab(tab)
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
+    }
+  }
+
+  const navButton = (item, layoutId) => {
+    const active = activeTab === item.id
+    return (
+      <button key={item.id} type="button" onClick={() => goTo(item.id)} aria-current={active ? 'page' : undefined} className="admin-nav-btn">
+        {active ? <motion.span layoutId={layoutId} className="admin-nav-btn__pill" transition={{ type: 'spring', stiffness: 400, damping: 34 }} /> : null}
+        <span className="admin-nav-btn__icon"><item.icon size={16} /></span>
+        <span>{item.label}</span>
+      </button>
+    )
+  }
+
+  const firstName = adminName.split(' ')[0]
+  const hour = new Date().getHours()
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+
   return (
     <PageContainer>
-      <PageIntro
-        eyebrow="Admin dashboard"
-        title="Platform management"
-        description="Review system health, inspect platform usage, and manage user access from a cleaner responsive panel."
-      />
-
-      <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-        <SectionCard className="h-fit">
-          <div className="mb-6">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--brand-charcoal)] text-white">
-                <ShieldCheck size={20} />
-              </div>
-              <div>
-                <p className="text-lg font-bold">Admin Panel</p>
-                <p className="text-xs uppercase tracking-[0.2em] text-[var(--text-muted)]">Management suite</p>
-              </div>
+      {/* Hero banner */}
+      <motion.section
+        className="admin-hero mb-6"
+        initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+      >
+        <div className="grid items-center gap-6 md:grid-cols-[1fr_auto]">
+          <div>
+            <span className="admin-hero-chip"><ShieldCheck size={14} /> {ROLE_LABELS[role] || role}</span>
+            <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
+              {greeting}{firstName ? `, ${firstName}` : ''}
+            </h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-white/75 sm:text-base">
+              Manage people, learning content and platform settings from one place.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <span className="admin-hero-chip"><span className="admin-live-dot" /> {stats ? 'Live data loaded' : 'Stats unavailable'}</span>
+              <span className="admin-hero-chip"><CalendarDays size={14} /> {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+              {stats ? <span className="admin-hero-chip"><Activity size={14} /> <AnimatedNumber value={stats.active_today || 0} /> active today</span> : null}
             </div>
           </div>
-
-          <div className="grid gap-2">
-            {navigation.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-bold transition ${
-                  activeTab === item.id
-                    ? 'bg-[var(--brand-charcoal)] text-white'
-                    : 'bg-[var(--surface)] text-[var(--text-secondary)]'
-                }`}
-              >
-                <item.icon size={18} />
-                <span>{item.label}</span>
-              </button>
-            ))}
+          <div className="hidden md:block md:w-[260px] lg:w-[300px]">
+            <AdminHeroGraphic />
           </div>
+        </div>
+      </motion.section>
 
-          <div className="mt-8 rounded-[1.4rem] bg-[var(--surface)] p-4">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--text-muted)]">System status</p>
-            <div className="mt-3 flex items-center gap-2 text-sm font-semibold text-[var(--text-secondary)]">
-              <span className="h-2 w-2 rounded-full bg-[var(--brand-green)]" />
-              All systems operational
+      {/* Mobile / tablet navigation */}
+      <nav className="admin-panel mb-4 !p-2 lg:hidden" aria-label="Admin sections">
+        <div className="admin-tabstrip">{navigation.map((item) => navButton(item, 'admin-nav-pill-mobile'))}</div>
+      </nav>
+
+      <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+        <aside className="admin-panel sticky top-24 hidden h-fit lg:block" aria-label="Admin sections">
+          <nav>
+            {NAV_GROUPS.map((group) => {
+              const items = navigation.filter((item) => group.ids.includes(item.id))
+              if (!items.length) return null
+              return (
+                <div key={group.label} className="admin-nav-section">
+                  <p className="admin-nav-group">{group.label}</p>
+                  <div className="grid gap-1">{items.map((item) => navButton(item, 'admin-nav-pill'))}</div>
+                </div>
+              )
+            })}
+          </nav>
+          <div className="mt-6 rounded-[1.2rem] border border-[var(--border-soft)] bg-[var(--surface)] p-4">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">Session</p>
+            <div className="mt-2 flex items-center gap-2 text-sm font-semibold text-[var(--text-secondary)]">
+              <span className="admin-live-dot" />
+              {stats ? 'Connected to the API' : 'Stats could not be loaded'}
             </div>
           </div>
-        </SectionCard>
+        </aside>
 
+        <div className="min-w-0">
         <AnimatePresence mode="wait">
           {activeTab === 'overview' ? (
-            <motion.div key="overview" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}>
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard icon={Users} label="Total Users" value={stats?.total_users || 0} tone="blue" />
-                <StatCard icon={Users} label="Active Users" value={stats?.active_users || 0} tone="green" />
-                <StatCard icon={Ban} label="Suspended Users" value={stats?.suspended_users || 0} tone="orange" />
-                <StatCard icon={Map} label="Total Roadmaps" value={stats?.total_roadmaps || 0} tone="lilac" />
-                <StatCard icon={BookOpen} label="Published Courses" value={stats?.published_courses || 0} tone="blue" />
-                <StatCard icon={BookOpen} label="Lessons" value={stats?.total_lessons || 0} tone="green" />
-                <StatCard icon={ClipboardCheck} label="Quizzes" value={stats?.total_quizzes || 0} tone="lilac" />
-                <StatCard icon={Award} label="Certificates Issued" value={stats?.total_certificates || 0} tone="orange" />
-                <StatCard icon={Activity} label="Active Today" value={stats?.active_today || 0} tone="green" />
+            <motion.div key="overview" {...panelMotion} className="space-y-6">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                {[
+                  { icon: Users, label: 'Total users', value: stats?.total_users || 0, tone: 'blue' },
+                  { icon: UserCheck, label: 'Active users', value: stats?.active_users || 0, tone: 'green' },
+                  { icon: Ban, label: 'Suspended users', value: stats?.suspended_users || 0, tone: 'orange' },
+                  { icon: Activity, label: 'Active today', value: stats?.active_today || 0, tone: 'green' },
+                  { icon: Map, label: 'Total roadmaps', value: stats?.total_roadmaps || 0, tone: 'lilac' },
+                  { icon: BookOpen, label: 'Published courses', value: stats?.published_courses || 0, tone: 'blue' },
+                  { icon: Layers, label: 'Lessons', value: stats?.total_lessons || 0, tone: 'green' },
+                  { icon: ClipboardCheck, label: 'Quizzes', value: stats?.total_quizzes || 0, tone: 'lilac' },
+                  { icon: Award, label: 'Certificates issued', value: stats?.total_certificates || 0, tone: 'orange' },
+                ].map((card, index) => <AdminStatCard key={card.label} {...card} index={index} />)}
               </div>
 
-              <SectionCard className="mt-6">
-                <div className="mb-4">
-                  <h2 className="text-xl font-bold">Recent registrations</h2>
-                  <p className="mt-1 text-sm text-[var(--text-secondary)]">Newest accounts recorded in the platform.</p>
-                </div>
-                {stats?.recent_registrations?.length ? (
-                  <ul className="divide-y divide-[var(--border-soft)]">
-                    {stats.recent_registrations.map((entry) => (
-                      <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                        <span><strong>{entry.name}</strong><span className="ml-2 text-sm text-[var(--text-secondary)]">{entry.email}</span></span>
-                        <time className="text-sm text-[var(--text-muted)]">{entry.created_at ? new Date(entry.created_at).toLocaleDateString() : 'Date unavailable'}</time>
-                      </li>
+              <div className="grid gap-6 xl:grid-cols-2">
+                <section className="admin-panel">
+                  <h2 className="text-lg font-bold">User health</h2>
+                  <p className="text-sm text-[var(--text-secondary)]">Share of accounts that are active.</p>
+                  <div className="mt-5 flex flex-wrap items-center gap-6">
+                    <RingChart value={stats?.active_users || 0} total={stats?.total_users || 0} color="var(--brand-green)" label="active" />
+                    <ul className="flex-1 space-y-3 text-sm">
+                      {[
+                        ['Active', stats?.active_users || 0, 'var(--brand-green)'],
+                        ['Suspended', stats?.suspended_users || 0, 'var(--brand-orange)'],
+                        ['Active today', stats?.active_today || 0, 'var(--brand-blue)'],
+                      ].map(([label, value, color]) => (
+                        <li key={label} className="flex items-center justify-between gap-3">
+                          <span className="flex items-center gap-2 font-semibold"><span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />{label}</span>
+                          <span className="font-bold tabular-nums"><AnimatedNumber value={value} /></span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </section>
+
+                <section className="admin-panel">
+                  <h2 className="text-lg font-bold">Content library</h2>
+                  <p className="text-sm text-[var(--text-secondary)]">Learning content currently on the platform.</p>
+                  {(() => {
+                    const items = [
+                      ['Published courses', stats?.published_courses || 0, 'var(--brand-blue)'],
+                      ['Lessons', stats?.total_lessons || 0, 'var(--brand-green)'],
+                      ['Quizzes', stats?.total_quizzes || 0, 'var(--brand-lilac)'],
+                      ['Roadmaps', stats?.total_roadmaps || 0, 'var(--brand-orange)'],
+                    ]
+                    const max = Math.max(1, ...items.map(([, value]) => value))
+                    return (
+                      <ul className="mt-5 space-y-4">
+                        {items.map(([label, value, color], index) => (
+                          <li key={label}>
+                            <div className="mb-1.5 flex justify-between text-sm"><span className="font-semibold">{label}</span><span className="font-bold tabular-nums"><AnimatedNumber value={value} /></span></div>
+                            <div className="admin-bar-track">
+                              <motion.div className="admin-bar-fill" style={{ width: `${(value / max) * 100}%`, background: color }} initial={reduceMotion ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.2 + index * 0.1, duration: 0.7, ease: 'easeOut' }} />
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    )
+                  })()}
+                </section>
+              </div>
+
+              <div className="grid gap-6 xl:grid-cols-[1fr_1.3fr]">
+                <section className="admin-panel">
+                  <h2 className="text-lg font-bold">Quick actions</h2>
+                  <div className="mt-4 grid gap-2">
+                    {[
+                      { tab: 'users', icon: Users, label: 'Manage users', tone: 'blue' },
+                      { tab: 'content', icon: BookOpen, label: 'Create a course', tone: 'green' },
+                      { tab: 'cms', icon: Database, label: 'Open the CMS', tone: 'lilac' },
+                      { tab: 'reports', icon: BarChart3, label: 'View reports', tone: 'orange' },
+                    ].filter((action) => navigation.some((item) => item.id === action.tab)).map((action, index) => (
+                      <motion.button
+                        key={action.tab}
+                        type="button"
+                        onClick={() => goTo(action.tab)}
+                        initial={reduceMotion ? false : { opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.15 + index * 0.06 }}
+                        className="group flex items-center gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--surface)] p-3 text-left text-sm font-bold transition hover:border-[var(--border-strong)] hover:shadow-md"
+                      >
+                        <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${TONES[action.tone]}`}><action.icon size={18} /></span>
+                        <span className="flex-1">{action.label}</span>
+                        <ArrowRight size={16} className="text-[var(--text-muted)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--brand-blue)]" />
+                      </motion.button>
                     ))}
-                  </ul>
-                ) : (
-                  <p className="py-8 text-center text-sm text-[var(--text-muted)]">No registrations have been recorded yet.</p>
-                )}
-              </SectionCard>
+                  </div>
+                </section>
+
+                <section className="admin-panel">
+                  <h2 className="text-lg font-bold">Recent registrations</h2>
+                  <p className="text-sm text-[var(--text-secondary)]">Newest accounts on the platform.</p>
+                  {stats?.recent_registrations?.length ? (
+                    <ul className="mt-4 space-y-2">
+                      {stats.recent_registrations.map((entry, index) => (
+                        <motion.li
+                          key={entry._id || entry.id || entry.email || index}
+                          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 0.1 + index * 0.05 }}
+                          className="flex items-center gap-3 rounded-2xl p-2.5 transition hover:bg-[var(--surface)]"
+                        >
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--brand-sky)] font-bold text-[var(--brand-charcoal)]">{(entry.name || '?').charAt(0).toUpperCase()}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate font-bold">{entry.name}</span>
+                            <span className="block truncate text-xs text-[var(--text-secondary)]">{entry.email}</span>
+                          </span>
+                          <time className="shrink-0 text-xs text-[var(--text-muted)]">{entry.created_at ? new Date(entry.created_at).toLocaleDateString() : 'Date unavailable'}</time>
+                        </motion.li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="py-8 text-center text-sm text-[var(--text-muted)]">No registrations have been recorded yet.</p>
+                  )}
+                </section>
+              </div>
             </motion.div>
           ) : null}
 
           {activeTab === 'users' ? (
-            <motion.div key="users" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}>
-              <SectionCard>
-                <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                  <div>
-                    <h2 className="text-2xl font-bold">User management</h2>
-                    <p className="mt-2 text-sm text-[var(--text-secondary)]">Review account details, permissions, and account access.</p>
-                  </div>
-                  <div className="flex w-full flex-col gap-3 sm:flex-row lg:w-auto">
-                    <div className="relative w-full lg:w-72">
+            <motion.div key="users" {...panelMotion}>
+              <div className="admin-panel">
+                <div className="mb-5">
+                  <AdminSectionHeader icon={Users} tone="blue" title="User management" description="Review account details, permissions, and account access." className="mb-5" />
+                  <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap">
+                    <div className="relative w-full sm:min-w-[16rem] sm:flex-1">
                       <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={18} />
                       <input
                         type="search"
@@ -545,7 +770,7 @@ const AdminDashboard = () => {
                 ) : null}
 
                 {filtering ? (
-                  <LoadingScreen label="Filtering users..." />
+                  <SkeletonRows rows={6} columns={4} />
                 ) : users.length === 0 ? (
                   <EmptyState icon={Users} title="No users found" description="No accounts match the current search criteria." />
                 ) : (
@@ -561,8 +786,14 @@ const AdminDashboard = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {users.map((entry) => (
-                          <tr key={entry.id} className="border-b border-[var(--border-soft)]/70">
+                        {users.map((entry, index) => (
+                          <motion.tr
+                            key={entry._id || entry.id || entry.email || index}
+                            initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: Math.min(index, 15) * 0.03 }}
+                            className="border-b border-[var(--border-soft)] transition-colors hover:bg-[var(--surface)]"
+                          >
                             <td className="py-4 pr-4">
                               <div className="flex items-center gap-3">
                                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--brand-sky)] font-bold text-[var(--brand-charcoal)]">
@@ -575,14 +806,12 @@ const AdminDashboard = () => {
                               </div>
                             </td>
                             <td className="py-4 pr-4 text-center">
-                              <span className="rounded-full bg-[var(--surface)] px-3 py-2 text-xs font-bold">
-                                {entry.role || 'user'}
+                              <span className="rounded-full bg-[var(--surface-strong)] px-3 py-1.5 text-xs font-bold">
+                                {ROLE_LABELS[entry.role || 'user'] || entry.role}
                               </span>
                             </td>
                             <td className="py-4 pr-4 text-center">
-                              <span className={`rounded-full px-3 py-2 text-xs font-bold ${entry.status === 'suspended' ? 'bg-red-500/10 text-red-600' : 'bg-green-500/10 text-green-700'}`}>
-                                {entry.status || 'active'}
-                              </span>
+                              <StatusBadge status={entry.status || 'active'} />
                             </td>
                             <td className="py-4 pr-4 text-center">
                               <p className="font-bold text-[var(--brand-orange)]">{entry.xp || 0} XP</p>
@@ -622,7 +851,7 @@ const AdminDashboard = () => {
                                 ) : null}
                               </div>
                             </td>
-                          </tr>
+                          </motion.tr>
                         ))}
                       </tbody>
                     </table>
@@ -643,17 +872,14 @@ const AdminDashboard = () => {
                     </div>
                   </div>
                 )}
-              </SectionCard>
+              </div>
             </motion.div>
           ) : null}
 
           {activeTab === 'reviews' ? (
-            <motion.div key="reviews" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}>
-              <SectionCard>
-                <div className="mb-5">
-                  <h2 className="text-2xl font-bold">Practice review queue</h2>
-                  <p className="mt-2 text-sm text-[var(--text-secondary)]">Approve or send back submitted mini projects and portfolio work.</p>
-                </div>
+            <motion.div key="reviews" {...panelMotion}>
+              <div className="admin-panel">
+                <AdminSectionHeader icon={ClipboardCheck} tone="green" title="Practice review queue" description="Approve or send back submitted mini projects and portfolio work." actions={reviews.length ? <StatusBadge status="pending" label={`${reviews.length} waiting`} /> : null} />
 
                 {reviews.length === 0 ? (
                   <EmptyState icon={ClipboardCheck} title="No reviews pending" description="Submitted assignment reviews will appear here." />
@@ -682,13 +908,13 @@ const AdminDashboard = () => {
                     ))}
                   </div>
                 )}
-              </SectionCard>
+              </div>
             </motion.div>
           ) : null}
 
           {activeTab === 'content' ? (
-            <motion.div key="content" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}>
-              <SectionCard>
+            <motion.div key="content" {...panelMotion}>
+              <div className="admin-panel">
                 {editingCourse ? (
                   <div>
                     <div className="mb-5 flex items-center justify-between">
@@ -786,13 +1012,15 @@ const AdminDashboard = () => {
                   </div>
                 ) : (
                   <div>
-                    <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                      <div>
-                        <h2 className="text-2xl font-bold">Course Management</h2>
-                        <p className="mt-2 text-sm text-[var(--text-secondary)]">Create, update, and manage public courses.</p>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        <input aria-label="Search courses" type="search" className="input-field sm:w-56" placeholder="Search courses" value={courseSearch} onChange={(event) => setCourseSearch(event.target.value)} onKeyDown={(event) => {
+                    <div className="mb-5">
+                      <AdminSectionHeader icon={BookOpen} tone="green" title="Course management" className="mb-5" description="Create, update, and manage public courses." actions={(
+                        <button onClick={() => setShowCourseForm(!showCourseForm)} className="btn-primary flex items-center gap-2">
+                          {showCourseForm ? <X size={16} /> : <Plus size={16} />}
+                          {showCourseForm ? 'Cancel' : 'New Course'}
+                        </button>
+                      )} />
+                      <div className="flex flex-col gap-2 sm:flex-row">
+                        <input aria-label="Search courses" type="search" className="input-field sm:max-w-sm sm:flex-1" placeholder="Search courses" value={courseSearch} onChange={(event) => setCourseSearch(event.target.value)} onKeyDown={(event) => {
                           if (event.key === 'Enter') fetchCourses({ page: 1 })
                         }} />
                         <select aria-label="Filter courses by status" className="input-field sm:w-40" value={courseStatusFilter} onChange={(event) => {
@@ -806,10 +1034,6 @@ const AdminDashboard = () => {
                           <option value="draft">Drafts</option>
                           <option value="archived">Archived</option>
                         </select>
-                        <button onClick={() => setShowCourseForm(!showCourseForm)} className="btn-primary flex items-center gap-2">
-                          {showCourseForm ? <X size={16} /> : <Plus size={16} />}
-                          {showCourseForm ? 'Cancel' : 'New Course'}
-                        </button>
                       </div>
                     </div>
 
@@ -913,18 +1137,15 @@ const AdminDashboard = () => {
                     ) : null}
                   </div>
                 )}
-              </SectionCard>
+              </div>
             </motion.div>
           ) : null}
 
           {activeTab === 'certificates' ? (
-            <motion.div key="certificates" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}>
-              <SectionCard>
+            <motion.div key="certificates" {...panelMotion}>
+              <div className="admin-panel">
                 <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                  <div>
-                    <h2 className="text-2xl font-bold">Certificate management</h2>
-                    <p className="mt-2 text-sm text-[var(--text-secondary)]">Review issued certificates and revoke invalid awards with a recorded reason.</p>
-                  </div>
+                  <AdminSectionHeader icon={Award} tone="orange" title="Certificate management" className="" description="Review issued certificates and revoke invalid awards with a recorded reason." />
                   <input aria-label="Search certificates by code or learner" type="search" className="input-field sm:w-72" placeholder="Certificate code or learner" value={certificateSearch} onChange={(event) => setCertificateSearch(event.target.value)} onKeyDown={(event) => {
                     if (event.key === 'Enter') fetchCertificates({ page: 1 })
                   }} />
@@ -980,18 +1201,15 @@ const AdminDashboard = () => {
                     ) : null}
                   </div>
                 )}
-              </SectionCard>
+              </div>
             </motion.div>
           ) : null}
 
           {activeTab === 'quizzes' ? (
-            <motion.div key="quizzes" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}>
-              <SectionCard>
+            <motion.div key="quizzes" {...panelMotion}>
+              <div className="admin-panel">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-2xl font-bold">Quiz management</h2>
-                    <p className="mt-2 text-sm text-[var(--text-secondary)]">Manage existing video quizzes and their server-validated answer keys.</p>
-                  </div>
+                  <AdminSectionHeader icon={ClipboardCheck} tone="lilac" title="Quiz management" className="" description="Manage existing video quizzes and their server-validated answer keys." />
                   <div className="flex flex-wrap gap-2">
                     <input aria-label="Search quizzes" type="search" className="input-field sm:w-56" placeholder="Search quiz or skill" value={quizSearch} onChange={(event) => setQuizSearch(event.target.value)} onKeyDown={(event) => {
                       if (event.key === 'Enter') fetchQuizzes({ page: 1 })
@@ -1055,12 +1273,12 @@ const AdminDashboard = () => {
                     </div>
                   </div>
                 ) : null}
-              </SectionCard>
+              </div>
             </motion.div>
           ) : null}
 
           {activeTab === 'cms' ? (
-            <motion.div key="cms" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}>
+            <motion.div key="cms" {...panelMotion}>
               <AdminTools
                 role={role}
                 allowedModules={['career-roles', 'skills', 'roadmap-templates', 'media', 'communications', 'settings']}
@@ -1068,7 +1286,7 @@ const AdminDashboard = () => {
             </motion.div>
           ) : null}
           {activeTab === 'reports' ? (
-            <motion.div key="reports" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}>
+            <motion.div key="reports" {...panelMotion}>
               <AdminTools
                 role={role}
                 initialModule="reports"
@@ -1077,12 +1295,15 @@ const AdminDashboard = () => {
             </motion.div>
           ) : null}
           {activeTab === 'social-links' ? (
-            <motion.div key="social-links" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}>
-              <AdminTools role={role} initialModule="social-links" />
+            <motion.div key="social-links" {...panelMotion}>
+              <AdminTools role={role} initialModule="social-links" allowedModules={['social-links']} />
             </motion.div>
           ) : null}
         </AnimatePresence>
+        </div>
       </div>
+
+      <ConfirmDialog request={confirmRequest} busy={confirmBusy} onCancel={() => { if (!confirmBusy) setConfirmRequest(null) }} onConfirm={runConfirm} />
     </PageContainer>
   )
 }
