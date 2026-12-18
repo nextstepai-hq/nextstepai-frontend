@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
 import { TrendingUp, CheckCircle, Clock, Award, AlertTriangle, RotateCcw, ClipboardCheck, ExternalLink, Target } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { roadmapAPI, progressAPI } from '../services/api'
 import { EmptyState, LoadingScreen, PageContainer, PageIntro } from '../components/AppShell'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
+import RoleArt from '../components/art/RoleArt'
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -208,13 +210,20 @@ const ProgressPage = () => {
 
               return (
                 <motion.div key={roadmap.id} variants={fadeUp}>
-                  <div className="rounded-[2rem] border border-[var(--border-soft)] bg-[var(--surface-elevated)] p-8 transition-all hover:border-[var(--brand-blue)]/30 hover:shadow-xl">
+                  <div className="group rounded-[2rem] border border-[var(--border-soft)] bg-[var(--surface-elevated)] p-5 sm:p-8 transition-all hover:border-[var(--brand-blue)]/30 hover:shadow-xl">
                     <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                      <div>
-                        <h2 className="text-2xl font-extrabold text-[var(--text-primary)]">{roadmap.target_role}</h2>
-                        <p className="mt-1 text-sm font-semibold text-[var(--text-secondary)]">
-                          Started on {new Date(roadmap.created_at).toLocaleDateString()}
-                        </p>
+                      <div className="flex min-w-0 items-center gap-4">
+                        <Link to={`/roadmap/${roadmap.id}`} className="art-frame block h-20 w-28 shrink-0 rounded-2xl border border-[var(--border-soft)] sm:h-24 sm:w-36" tabIndex={-1} aria-hidden="true">
+                          <RoleArt title={roadmap.target_role} seed={roadmap.id} />
+                        </Link>
+                        <div className="min-w-0">
+                          <h2 className="text-xl font-extrabold text-[var(--text-primary)] sm:text-2xl">
+                            <Link to={`/roadmap/${roadmap.id}`} className="hover:text-[var(--brand-blue)]">{roadmap.target_role}</Link>
+                          </h2>
+                          <p className="mt-1 text-sm font-semibold text-[var(--text-secondary)]">
+                            Started on {new Date(roadmap.created_at).toLocaleDateString()}
+                          </p>
+                        </div>
                       </div>
                       <div className="flex items-end gap-3 lg:text-right">
                         <p className="text-5xl font-black text-[var(--brand-blue)] tracking-tighter">{progressPercent}%</p>

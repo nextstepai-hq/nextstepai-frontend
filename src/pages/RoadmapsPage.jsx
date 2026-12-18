@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Map, Trash2, Eye, Plus, Compass } from 'lucide-react'
+import { Plus, Compass } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { roadmapAPI } from '../services/api'
 import { EmptyState, LoadingScreen, PageContainer, PageIntro } from '../components/AppShell'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
+import RoadmapCard from '../components/art/RoadmapCard'
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -96,41 +97,8 @@ const RoadmapsPage = () => {
           className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3"
         >
           {roadmaps.map((roadmap) => (
-            <motion.div key={roadmap.id} variants={fadeUp}>
-              <div className="group relative h-full overflow-hidden rounded-[1.5rem] border border-[var(--border-soft)] bg-[var(--surface-elevated)] p-4 transition-all duration-300 hover:-translate-y-2 hover:border-[var(--brand-blue)]/30 hover:shadow-2xl hover:shadow-[var(--brand-blue)]/10 sm:rounded-[2rem] sm:p-6">
-                <div className="absolute -top-10 -right-10 w-32 h-32 bg-[var(--brand-blue)] rounded-full mix-blend-screen filter blur-[60px] opacity-0 group-hover:opacity-20 transition-opacity duration-500 pointer-events-none"></div>
-
-                <div className="flex items-start justify-between gap-4 relative z-10">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--surface-strong)] text-[var(--text-primary)] shadow-sm transition-colors duration-300 group-hover:bg-[var(--brand-blue)] group-hover:text-white sm:h-14 sm:w-14">
-                    <Map size={22} />
-                  </div>
-                  <button 
-                    type="button" 
-                    onClick={(e) => { e.preventDefault(); handleDelete(roadmap.id); }} 
-                    className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/10"
-                    aria-label="Delete roadmap"
-                  >
-                    <Trash2 size={18} />
-                  </button>
-                </div>
-                
-                <h3 className="mt-4 text-lg font-extrabold leading-tight text-[var(--text-primary)] transition-colors group-hover:text-[var(--brand-blue)] sm:mt-6 sm:text-xl">
-                  {roadmap.target_role}
-                </h3>
-                <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                  Created {new Date(roadmap.created_at).toLocaleDateString()}
-                </p>
-                
-                <div className="relative z-10 mt-6 flex items-center justify-between gap-3 border-t border-[var(--border-soft)] pt-4 sm:mt-8">
-                  <span className="rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text-secondary)] shadow-sm sm:px-4">
-                    {roadmap.nodes?.length || 0} Skills
-                  </span>
-                  <Link to={`/roadmap/${roadmap.id}`} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--brand-blue)] transition-colors hover:text-[var(--brand-orange)]">
-                    <span>View Path</span>
-                    <Eye size={16} />
-                  </Link>
-                </div>
-              </div>
+            <motion.div key={roadmap.id} variants={fadeUp} className="h-full">
+              <RoadmapCard roadmap={roadmap} onDelete={handleDelete} />
             </motion.div>
           ))}
         </motion.div>

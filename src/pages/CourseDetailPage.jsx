@@ -1,34 +1,44 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { PlayCircle, Clock, BookOpen, CheckCircle, ArrowLeft, MonitorPlay } from 'lucide-react';
-import { courseService } from '../services/courseApi';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
+import { PlayCircle, Clock, BookOpen, CheckCircle, ArrowLeft, MonitorPlay, BarChart3, Tag } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { courseService } from '../services/courseApi';
+import { LoadingScreen, PageContainer } from '../components/AppShell';
+import CourseCover from '../components/art/CourseCover';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
+
+const ease = [0.22, 1, 0.36, 1];
 
 const CourseDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const reduceMotion = useReducedMotion();
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [enrolled, setEnrolled] = useState(false); // Simplified enrollment state
+  const [enrolled, setEnrolled] = useState(false); // Simplified enrollment state (no enrollment API yet)
+
+  useDocumentMeta({
+    title: course?.title ? `${course.title} | NextStep AI` : 'Course | NextStep AI',
+    description: course?.description || 'Course details and curriculum.',
+  });
 
   useEffect(() => {
+    const fetchCourseDetails = async () => {
+      try {
+        setLoading(true);
+        const data = await courseService.getCourseById(id);
+        setCourse(data.data?.data || data.data || data.course || data);
+      } catch (error) {
+        console.error('Error fetching course:', error);
+        toast.error('Failed to load course details.');
+        navigate('/courses');
+      } finally {
+        setLoading(false);
+      }
+    };
     fetchCourseDetails();
-  }, [id]);
-
-  const fetchCourseDetails = async () => {
-    try {
-      setLoading(true);
-      const data = await courseService.getCourseById(id);
-      setCourse(data.data?.data || data.data || data.course || data);
-    } catch (error) {
-      console.error('Error fetching course:', error);
-      toast.error('Failed to load course details.');
-      navigate('/courses');
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [id, navigate]);
 
   const handleEnroll = () => {
     setEnrolled(true);
@@ -36,145 +46,134 @@ const CourseDetailPage = () => {
   };
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center h-screen bg-[#0a0a0a]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
-      </div>
-    );
+    return <LoadingScreen label="Loading course..." />;
   }
 
   if (!course) return null;
 
+  const lessons = Array.isArray(course.lessons) ? course.lessons : [];
+  const reveal = (delay = 0) => (reduceMotion
+    ? {}
+    : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, delay, ease } });
+
   return (
-    <div className="pt-24 pb-12 px-6 max-w-6xl mx-auto min-h-screen">
-      {/* Back Button */}
-      <button 
-        onClick={() => navigate('/courses')}
-        className="flex items-center space-x-2 text-gray-400 hover:text-white transition-colors mb-8 group"
+    <PageContainer>
+      <Link
+        to="/courses"
+        className="group mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--text-secondary)] transition-colors hover:text-[var(--brand-blue)]"
       >
-        <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-        <span>Back to Courses</span>
-      </button>
+        <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1 motion-reduce:transform-none" aria-hidden="true" />
+        Back to courses
+      </Link>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Main Content */}
-        <div className="lg:col-span-2 space-y-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <h1 className="text-3xl md:text-5xl font-bold text-white mb-4 leading-tight">
-              {course.title}
-            </h1>
-            <p className="text-gray-400 text-lg">
-              {course.description}
-            </p>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
+          <motion.div {...reveal(0)} className="space-y-4">
+            {course.category ? (
+              <span className="eyebrow inline-flex items-center gap-1.5">
+                <Tag size={12} aria-hidden="true" /> {course.category}
+              </span>
+            ) : null}
+            <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">{course.title}</h1>
+            {course.description ? (
+              <p className="text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">{course.description}</p>
+            ) : null}
           </motion.div>
 
-          {/* Lessons Section */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="bg-white/5 border border-white/10 rounded-2xl p-6 md:p-8 backdrop-blur-sm"
-          >
-            <h2 className="text-2xl font-bold text-white mb-6 flex items-center space-x-2">
-              <MonitorPlay className="w-6 h-6 text-blue-400" />
-              <span>Course Curriculum</span>
+          <motion.section {...reveal(0.12)} className="glass-card" aria-labelledby="curriculum-heading">
+            <h2 id="curriculum-heading" className="mb-5 flex items-center gap-2 text-xl font-extrabold sm:text-2xl">
+              <MonitorPlay className="h-6 w-6 text-[var(--brand-blue)]" aria-hidden="true" />
+              Course curriculum
+              {lessons.length ? (
+                <span className="ml-auto rounded-full bg-[var(--surface-strong)] px-3 py-1 text-xs font-bold text-[var(--text-secondary)]">
+                  {lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'}
+                </span>
+              ) : null}
             </h2>
-            
-            <div className="space-y-4">
-              {course.lessons && course.lessons.length > 0 ? (
-                course.lessons.map((lesson, idx) => (
-                  <div 
+
+            {lessons.length > 0 ? (
+              <ol className="space-y-2">
+                {lessons.map((lesson, idx) => (
+                  <motion.li
                     key={lesson._id || idx}
-                    className="flex items-start space-x-4 p-4 rounded-xl hover:bg-white/5 transition-colors border border-transparent hover:border-white/5"
+                    initial={reduceMotion ? false : { opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.35, delay: 0.2 + Math.min(idx, 10) * 0.04, ease }}
+                    className="flex items-start gap-4 rounded-2xl border border-transparent p-3 transition-colors hover:border-[var(--border-soft)] hover:bg-[var(--surface)] sm:p-4"
                   >
-                    <div className="flex-shrink-0 mt-1">
+                    <span className="mt-0.5 shrink-0">
                       {enrolled ? (
-                        <PlayCircle className="w-6 h-6 text-blue-400 cursor-pointer hover:text-blue-300 transition-colors" />
+                        <PlayCircle className="h-7 w-7 text-[var(--brand-blue)]" aria-hidden="true" />
                       ) : (
-                        <div className="w-6 h-6 rounded-full border-2 border-gray-600 flex items-center justify-center text-xs font-bold text-gray-500">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[var(--border-strong)] text-xs font-extrabold text-[var(--text-secondary)]">
                           {idx + 1}
-                        </div>
+                        </span>
                       )}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-bold text-[var(--text-primary)]">{lesson.title}</h3>
+                      {lesson.description ? (
+                        <p className="mt-0.5 line-clamp-2 text-sm text-[var(--text-secondary)]">{lesson.description}</p>
+                      ) : null}
                     </div>
-                    <div className="flex-1">
-                      <h4 className="text-white font-medium mb-1">{lesson.title}</h4>
-                      <p className="text-sm text-gray-400 line-clamp-2">{lesson.description}</p>
-                    </div>
-                    <div className="flex-shrink-0 text-xs text-gray-500 font-medium whitespace-nowrap pt-1">
-                      {lesson.duration_minutes} min
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <p className="text-gray-500 text-center py-8">Lessons are currently being added to this course.</p>
-              )}
-            </div>
-          </motion.div>
+                    {lesson.duration_minutes ? (
+                      <span className="shrink-0 whitespace-nowrap pt-1 text-xs font-bold text-[var(--text-muted)]">
+                        {lesson.duration_minutes} min
+                      </span>
+                    ) : null}
+                  </motion.li>
+                ))}
+              </ol>
+            ) : (
+              <p className="py-8 text-center text-[var(--text-muted)]">Lessons are currently being added to this course.</p>
+            )}
+          </motion.section>
         </div>
 
-        {/* Sidebar / Enrollment Card */}
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          className="lg:col-span-1"
-        >
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-6 sticky top-24 backdrop-blur-sm shadow-xl">
-            <div className="aspect-video rounded-xl overflow-hidden mb-6 bg-gray-800">
-              {course.image_url ? (
-                <img src={course.image_url} alt="Course preview" className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-900/40 to-purple-900/40">
-                  <PlayCircle className="w-16 h-16 text-white/40" />
-                </div>
-              )}
-            </div>
+        <motion.aside {...reveal(0.2)} className="lg:col-span-1">
+          <div className="sticky top-24 overflow-hidden rounded-[1.75rem] border border-[var(--border-soft)] bg-[var(--surface-elevated)] shadow-[var(--shadow-card)]">
+            <CourseCover course={course} className="aspect-video" />
 
-            <div className="text-3xl font-bold text-white mb-6">
-              {course.price > 0 ? `$${course.price}` : 'Free'}
-            </div>
+            <div className="p-5 sm:p-6">
+              <div className="mb-5 text-3xl font-extrabold" style={{ color: course.price > 0 ? 'var(--text-primary)' : 'var(--brand-green)' }}>
+                {course.price > 0 ? `$${course.price}` : 'Free'}
+              </div>
 
-            <button
-              onClick={handleEnroll}
-              disabled={enrolled}
-              className={`w-full py-4 rounded-xl font-bold text-lg transition-all ${
-                enrolled 
-                  ? 'bg-green-500/20 text-green-400 border border-green-500/50 cursor-default'
-                  : 'bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white shadow-lg hover:shadow-blue-500/25'
-              }`}
-            >
               {enrolled ? (
-                <span className="flex items-center justify-center space-x-2">
-                  <CheckCircle className="w-5 h-5" />
-                  <span>Enrolled</span>
-                </span>
+                <div
+                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border font-bold"
+                  style={{ color: 'var(--brand-green)', borderColor: 'rgba(var(--brand-green-rgb), 0.45)', background: 'rgba(var(--brand-green-rgb), 0.12)' }}
+                  role="status"
+                >
+                  <CheckCircle className="h-5 w-5" aria-hidden="true" />
+                  Enrolled
+                </div>
               ) : (
-                'Enroll Now'
+                <button type="button" onClick={handleEnroll} className="btn-primary w-full justify-center py-3.5 text-base">
+                  Enroll now
+                </button>
               )}
-            </button>
 
-            <div className="mt-8 space-y-4">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-gray-400 flex items-center"><Clock className="w-4 h-4 mr-2" /> Duration</span>
-                <span className="text-white font-medium">{course.duration_hours || 0} hours</span>
-              </div>
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-gray-400 flex items-center"><BookOpen className="w-4 h-4 mr-2" /> Level</span>
-                <span className="text-white font-medium">{course.level || 'All Levels'}</span>
-              </div>
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-gray-400 flex items-center"><CheckCircle className="w-4 h-4 mr-2" /> Certificate</span>
-                <span className="text-white font-medium">Included</span>
-              </div>
+              <dl className="mt-6 space-y-3 text-sm">
+                {[
+                  { icon: Clock, label: 'Duration', value: `${course.duration_hours || 0} hours` },
+                  { icon: BarChart3, label: 'Level', value: course.level || 'All levels' },
+                  { icon: BookOpen, label: 'Lessons', value: lessons.length },
+                  { icon: CheckCircle, label: 'Certificate', value: 'Included' },
+                ].map(({ icon: Icon, label, value }) => (
+                  <div key={label} className="flex items-center justify-between gap-3 border-b border-[var(--border-soft)] pb-3 last:border-0 last:pb-0">
+                    <dt className="flex items-center gap-2 text-[var(--text-secondary)]">
+                      <Icon className="h-4 w-4" aria-hidden="true" /> {label}
+                    </dt>
+                    <dd className="font-bold text-[var(--text-primary)]">{value}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </div>
-        </motion.div>
+        </motion.aside>
       </div>
-    </div>
+    </PageContainer>
   );
 };
 

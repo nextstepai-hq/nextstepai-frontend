@@ -8,6 +8,7 @@ import { PageContainer, PageIntro, SectionCard } from '../components/AppShell'
 import ResumeScanner from '../components/ResumeScanner'
 import RoadmapGenerationExperience from '../components/RoadmapGenerationExperience'
 import AnimatedNumber from '../components/AnimatedNumber'
+import { Confetti, QuestionStage, QuizOption, QuizProgress, ScoreRing, useQuizHotkeys } from '../components/quiz/QuizKit'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import { useLearningLanguage } from '../components/LanguageProvider'
@@ -60,6 +61,7 @@ const AnalyzePage = () => {
   const [startingAssessment, setStartingAssessment] = useState(false)
   const [submittingAssessment, setSubmittingAssessment] = useState(false)
   const [assessmentQuestionIndex, setAssessmentQuestionIndex] = useState(0)
+  const [assessmentDirection, setAssessmentDirection] = useState(1)
   const [addingWeakSkillsToRoadmap, setAddingWeakSkillsToRoadmap] = useState(false)
   // Resume scanner: { phase, progress, startedAt, failedDuringUpload, error, result }
   const [scan, setScan] = useState(null)
@@ -290,6 +292,21 @@ const AnalyzePage = () => {
   const totalSkills = currentSkills.length + skillGaps.length
   const skillCoverage = totalSkills ? Math.round((currentSkills.length / totalSkills) * 100) : 0
   const assessmentQuestion = assessment?.questions?.[assessmentQuestionIndex]
+  const goToAssessmentQuestion = (index) => {
+    if (!assessment || index < 0 || index >= assessment.questions.length) return
+    setAssessmentDirection(index > assessmentQuestionIndex ? 1 : -1)
+    setAssessmentQuestionIndex(index)
+  }
+  useQuizHotkeys({
+    enabled: Boolean(assessmentQuestion) && !assessmentResult && !submittingAssessment,
+    optionCount: assessmentQuestion?.options?.length || 0,
+    onPick: (index) => setAssessmentAnswers((current) => ({ ...current, [assessmentQuestion.id]: assessmentQuestion.options[index] })),
+    onNext: () => {
+      if (!assessmentAnswers[assessmentQuestion?.id]) return
+      if (assessmentQuestionIndex < assessment.questions.length - 1) goToAssessmentQuestion(assessmentQuestionIndex + 1)
+      else handleSubmitAssessment()
+    },
+  })
   // Interview-priority breakdown of the gaps, only from importance data the analysis returned.
   const gapPriorities = PRIORITY_LEVELS
     .map((item) => ({
@@ -759,50 +776,37 @@ const AnalyzePage = () => {
                       Question {assessmentQuestionIndex + 1} of {assessment.questions.length}
                     </span>
                   </div>
-                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--surface-elevated)]">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${((assessmentQuestionIndex + 1) / assessment.questions.length) * 100}%` }}
-                      className="h-full rounded-full bg-[var(--brand-blue)]"
+                  <div className="mt-3">
+                    <QuizProgress
+                      total={assessment.questions.length}
+                      current={assessmentQuestionIndex}
+                      isAnswered={(i) => Boolean(assessmentAnswers[assessment.questions[i]?.id])}
                     />
                   </div>
 
                   {assessmentQuestion ? (
-                    <motion.div
-                      key={assessmentQuestion.id}
-                      initial={{ opacity: 0, x: 16 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      className="mt-5"
-                    >
+                    <QuestionStage stageKey={assessmentQuestion.id} direction={assessmentDirection} className="mt-5">
                       <h3 className="text-lg font-bold leading-7 text-[var(--text-primary)]">{assessmentQuestion.question}</h3>
-                      <div className="mt-4 grid gap-2">
-                        {assessmentQuestion.options.map((option, index) => {
-                          const chosen = assessmentAnswers[assessmentQuestion.id] === option
-                          return (
-                            <button
-                              key={`${assessmentQuestion.id}-${index}`}
-                              type="button"
-                              aria-pressed={chosen}
-                              onClick={() => setAssessmentAnswers((current) => ({ ...current, [assessmentQuestion.id]: option }))}
-                              className={`flex items-start gap-3 rounded-xl border p-3 text-left text-sm transition ${
-                                chosen
-                                  ? 'border-[var(--brand-blue)] bg-[var(--brand-blue)]/10 font-semibold text-[var(--text-primary)]'
-                                  : 'border-[var(--border-soft)] bg-[var(--surface-elevated)] text-[var(--text-secondary)] hover:border-[var(--brand-blue)]/50'
-                              }`}
-                            >
-                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--surface-strong)] text-xs font-bold">{String.fromCharCode(65 + index)}</span>
-                              {option}
-                            </button>
-                          )
-                        })}
+                      <div className="mt-4 grid gap-2.5" role="group" aria-label="Answer options">
+                        {assessmentQuestion.options.map((option, index) => (
+                          <QuizOption
+                            key={`${assessmentQuestion.id}-${index}`}
+                            index={index}
+                            selected={assessmentAnswers[assessmentQuestion.id] === option}
+                            onSelect={() => setAssessmentAnswers((current) => ({ ...current, [assessmentQuestion.id]: option }))}
+                            disabled={submittingAssessment}
+                          >
+                            {option}
+                          </QuizOption>
+                        ))}
                       </div>
-                    </motion.div>
+                    </QuestionStage>
                   ) : null}
 
                   <div className="mt-5 flex flex-wrap justify-between gap-3">
                     <button
                       type="button"
-                      onClick={() => setAssessmentQuestionIndex((index) => Math.max(0, index - 1))}
+                      onClick={() => goToAssessmentQuestion(assessmentQuestionIndex - 1)}
                       disabled={assessmentQuestionIndex === 0 || submittingAssessment}
                       className="btn-secondary"
                     >
@@ -811,7 +815,7 @@ const AnalyzePage = () => {
                     {assessmentQuestionIndex < assessment.questions.length - 1 ? (
                       <button
                         type="button"
-                        onClick={() => setAssessmentQuestionIndex((index) => index + 1)}
+                        onClick={() => goToAssessmentQuestion(assessmentQuestionIndex + 1)}
                         disabled={!assessmentAnswers[assessmentQuestion?.id] || submittingAssessment}
                         className="btn-primary"
                       >
@@ -837,9 +841,14 @@ const AnalyzePage = () => {
                   animate={{ opacity: 1, y: 0 }}
                   className="space-y-5"
                 >
-                  <div className="rounded-2xl border border-[var(--brand-green)]/25 bg-[var(--brand-green)]/10 p-5 sm:p-6">
-                    <div className="flex flex-wrap items-center justify-between gap-4">
-                      <div>
+                  <div
+                    className="relative overflow-hidden rounded-2xl border p-5 sm:p-6"
+                    style={{ borderColor: 'rgba(var(--brand-green-rgb), 0.3)', background: 'rgba(var(--brand-green-rgb), 0.1)' }}
+                  >
+                    {assessmentResult.passed ? <Confetti /> : null}
+                    <div className="relative z-[1] flex flex-wrap items-center gap-4 sm:gap-6">
+                      <ScoreRing percent={assessmentResult.percentage} passed={assessmentResult.passed} size={112} />
+                      <div className="min-w-0 flex-1">
                         <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand-green)]">Assessment complete</p>
                         <h3 className="mt-1 text-2xl font-extrabold text-[var(--text-primary)]">
                           {assessmentResult.score}/{assessmentResult.total} correct · {assessmentResult.percentage}%
@@ -848,6 +857,7 @@ const AnalyzePage = () => {
                           {assessmentResult.passed ? 'Great progress — you passed this practice test.' : 'Good start. Review the explanations and strengthen the skills below.'}
                         </p>
                       </div>
+                      {Number(assessmentResult.xp_awarded) > 0 ? (
                       <motion.div
                         initial={{ scale: 0.6, rotate: -12 }}
                         animate={{ scale: 1, rotate: 0 }}
@@ -856,6 +866,7 @@ const AnalyzePage = () => {
                       >
                         <Trophy size={18} /> +{assessmentResult.xp_awarded} XP
                       </motion.div>
+                      ) : null}
                     </div>
                   </div>
 

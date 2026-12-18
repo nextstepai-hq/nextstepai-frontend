@@ -24,6 +24,8 @@ import {
   PageIntro,
 } from '../components/AppShell'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
+import RoleArt from '../components/art/RoleArt'
+import { roadmapProgress } from '../components/art/RoadmapCard'
 
 const fadeUp = {
   hidden: { opacity: 0, y: 16 },
@@ -278,20 +280,18 @@ const CertificatesPage = () => {
                     variants={fadeUp}
                     className="group relative overflow-hidden rounded-3xl border border-[var(--border-soft)] bg-[var(--surface-elevated)] p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
                   >
-                    <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[var(--brand-green)] opacity-[0.06] blur-2xl" />
-
-                    <div className="relative flex items-center justify-between">
-                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#17365d] to-[#28578b] text-white shadow-lg">
-                        <Award size={28} />
-                      </div>
-
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-600">
-                        <ShieldCheck size={14} />
+                    <div className="art-frame -mx-6 -mt-6 aspect-[16/8]">
+                      <RoleArt title={certificate.roadmap?.target_role || 'Professional Learning Roadmap'} seed={certificate.roadmap?.id || certificate.roadmap_id || certificate.id} />
+                      <span className="absolute bottom-3 left-4 z-[1] flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#17365d] to-[#28578b] text-white shadow-lg">
+                        <Award size={24} aria-hidden="true" />
+                      </span>
+                      <span className="art-chip right-3 top-3">
+                        <ShieldCheck size={14} style={{ color: 'var(--brand-green)' }} aria-hidden="true" />
                         Issued
                       </span>
                     </div>
 
-                    <h3 className="relative mt-6 text-xl font-bold text-[var(--text-primary)]">
+                    <h3 className="relative mt-5 text-xl font-bold text-[var(--text-primary)]">
                       {certificate.roadmap?.target_role ||
                         'Professional Learning Roadmap'}
                     </h3>
@@ -372,10 +372,20 @@ const CertificatesPage = () => {
                   <motion.div
                     key={roadmap.id}
                     variants={fadeUp}
-                    className="rounded-3xl border border-[var(--border-soft)] bg-[var(--surface-elevated)] p-6 transition hover:border-[var(--brand-blue)]/40"
+                    className="group overflow-hidden rounded-3xl border border-[var(--border-soft)] bg-[var(--surface-elevated)] p-6 transition hover:-translate-y-1 hover:shadow-[var(--shadow-card)]"
                   >
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand-blue)]/10 text-[var(--brand-blue)]">
-                      <Sparkles size={23} />
+                    <div className="art-frame -mx-6 -mt-6 aspect-[16/8]">
+                      <RoleArt title={roadmap.target_role || 'Learning Roadmap'} seed={roadmap.id} />
+                      {(() => {
+                        const { total, done, known } = roadmapProgress(roadmap)
+                        if (!known || !total) return null
+                        return (
+                          <span className="art-chip left-3 top-3">
+                            <Sparkles size={13} style={{ color: done === total ? 'var(--brand-green)' : 'var(--brand-blue)' }} aria-hidden="true" />
+                            {done === total ? 'Ready to certify' : `${done} of ${total} skills done`}
+                          </span>
+                        )
+                      })()}
                     </div>
 
                     <h3 className="mt-5 text-xl font-bold">

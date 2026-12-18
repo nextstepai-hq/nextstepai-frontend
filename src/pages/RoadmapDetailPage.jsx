@@ -6,7 +6,8 @@ import toast from 'react-hot-toast'
 import { roadmapAPI, progressAPI } from '../services/api'
 import practiceTaskService from '../services/practiceTaskService'
 import QuizModal from '../components/QuizModal'
-import { LoadingScreen, PageContainer, PageIntro, SectionCard } from '../components/AppShell'
+import { LoadingScreen, PageContainer, SectionCard } from '../components/AppShell'
+import RoleArt from '../components/art/RoleArt'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import { useLearningLanguage } from '../components/LanguageProvider'
@@ -71,6 +72,11 @@ const RoadmapDetailPage = () => {
     progress.forEach((item) => map.set(String(item.node_id), item))
     return map
   }, [progress])
+
+  const completedCount = useMemo(
+    () => progress.filter((item) => item.status === 'completed').length,
+    [progress]
+  )
 
   const currentProgressId = useMemo(() => {
     const first = progress[0]
@@ -185,12 +191,30 @@ const RoadmapDetailPage = () => {
 
   return (
     <PageContainer>
-      <PageIntro
-        eyebrow="Roadmap detail"
-        title={roadmap.target_role}
-        description={`Move through your skills in sequence, watch ${language.label} learning resources, and unlock the next step by passing each quiz.`}
-        actions={<LanguageSwitcher />}
-      />
+      <motion.section
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="mb-8 grid overflow-hidden rounded-[1.75rem] border border-[var(--border-soft)] bg-[var(--surface-elevated)] shadow-[var(--shadow-soft)] lg:grid-cols-[1.3fr_1fr] sm:rounded-[2rem]"
+      >
+        <div className="order-2 flex flex-col justify-center gap-4 p-5 sm:p-8 lg:order-1">
+          <span className="eyebrow self-start">Roadmap detail</span>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">{roadmap.target_role}</h1>
+          <p className="max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+            {`Move through your skills in sequence, watch ${language.label} learning resources, and unlock the next step by passing each quiz.`}
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-soft)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text-secondary)]">
+              <CheckCircle size={14} className="text-[var(--brand-green)]" aria-hidden="true" />
+              {completedCount} of {(roadmap.nodes || []).length} skills completed
+            </span>
+            <LanguageSwitcher />
+          </div>
+        </div>
+        <div className="art-frame order-1 aspect-[16/8] lg:order-2 lg:aspect-auto lg:min-h-[260px]">
+          <RoleArt title={roadmap.target_role} seed={roadmap.id || id} />
+        </div>
+      </motion.section>
 
       <div className="grid gap-4 sm:gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <div className="order-2 min-w-0 space-y-4 xl:order-1">
@@ -447,8 +471,9 @@ const RoadmapDetailPage = () => {
           nodeId={selectedNode.id}
           onClose={() => setShowQuizModal(false)}
           onSuccess={() => {
+            // Refresh in the background; the modal stays open on its results
+            // screen until the learner closes it.
             fetchRoadmap()
-            setShowQuizModal(false)
           }}
         />
       ) : null}
