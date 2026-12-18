@@ -133,10 +133,10 @@ const DashboardPage = () => {
                   <Link to={primaryNextAction.link} className="btn-primary shadow-lg shadow-[var(--brand-orange)]/30 hover:scale-105 transition-transform">
                     {primaryNextAction.label} <ArrowRight size={16} />
                   </Link>
-                  <Link to="/roadmaps" className="btn-secondary !text-white border-white/20 hover:bg-white/10 hover:border-white transition-all">
+                  <Link to="/roadmaps" className="btn-secondary btn-on-dark">
                     View Library
                   </Link>
-                  <button type="button" onClick={() => window.dispatchEvent(new Event('nextstep:start-tour'))} className="btn-secondary !text-white border-white/20 hover:bg-white/10 hover:border-white transition-all">
+                  <button type="button" onClick={() => window.dispatchEvent(new Event('nextstep:start-tour'))} className="btn-secondary btn-on-dark">
                     <HelpCircle size={17} /> How it works
                   </button>
                 </div>
