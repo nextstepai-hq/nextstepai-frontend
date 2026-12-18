@@ -115,11 +115,13 @@ export const certificateAPI = {
   getAll: () => api.get('/certificates'),
   generate: (roadmapId) => api.post(`/certificates/generate/${roadmapId}`),
   verify: (id) => api.get(`/certificates/verify/${id}`),
-  download: (id, format = 'pdf') =>
+  download: (id, format = 'pdf', { signal, onDownloadProgress } = {}) =>
     api.get(`/certificates/${id}/download`, {
       params: { format },
       headers: { Accept: 'application/json' },
       responseType: 'blob',
+      signal,
+      onDownloadProgress,
     }),
 }
 

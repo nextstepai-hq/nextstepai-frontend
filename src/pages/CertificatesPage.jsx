@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Award,
@@ -25,6 +25,7 @@ import {
 } from '../components/AppShell'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import RoleArt from '../components/art/RoleArt'
+import CertificatePreparing from '../components/CertificatePreparing'
 import { roadmapProgress } from '../components/art/RoadmapCard'
 
 const fadeUp = {
@@ -74,6 +75,8 @@ const CertificatesPage = () => {
   const [loading, setLoading] = useState(true)
   const [generatingId, setGeneratingId] = useState(null)
   const [downloading, setDownloading] = useState('')
+  const [prep, setPrep] = useState(null)
+  const downloadAbortRef = useRef(null)
 
   useEffect(() => {
     let active = true
@@ -150,8 +153,30 @@ const CertificatesPage = () => {
 
     setDownloading(downloadKey)
 
+    const certificate = certificates.find((item) => item.id === id) || selectedCert
+    const controller = new AbortController()
+    downloadAbortRef.current = controller
+    setPrep({
+      phase: 'preparing',
+      format,
+      startedAt: Date.now(),
+      loaded: 0,
+      total: 0,
+      name: user?.name || certificate?.user?.name || '',
+      role: certificate?.roadmap?.target_role || '',
+    })
+    let completed = false
+
     try {
-      const response = await certificateAPI.download(id, format)
+      const response = await certificateAPI.download(id, format, {
+        signal: controller.signal,
+        // Real bytes from the server once rendering is finished.
+        onDownloadProgress: (event) => {
+          setPrep((current) => (current
+            ? { ...current, phase: 'downloading', loaded: event.loaded || 0, total: event.total || 0 }
+            : current))
+        },
+      })
 
       const disposition =
         response.headers?.['content-disposition'] || ''
@@ -181,7 +206,14 @@ const CertificatesPage = () => {
       link.remove()
 
       window.setTimeout(() => window.URL.revokeObjectURL(url), 1000)
+      completed = true
+      setPrep((current) => (current ? { ...current, phase: 'done' } : current))
+      window.setTimeout(() => setPrep(null), 1800)
     } catch (error) {
+      if (controller.signal.aborted || error?.code === 'ERR_CANCELED') {
+        toast('Download cancelled')
+        return
+      }
       let message = error.response?.data?.message
 
       if (error.response?.data instanceof Blob) {
@@ -195,9 +227,13 @@ const CertificatesPage = () => {
 
       toast.error(message || `Failed to download ${format.toUpperCase()}`)
     } finally {
+      downloadAbortRef.current = null
+      if (!completed) setPrep(null)
       setDownloading('')
     }
   }
+
+  const cancelDownload = () => downloadAbortRef.current?.abort()
 
   const certifiedRoadmapIds = new Set(
     certificates.map((certificate) => String(certificate.roadmap_id))
@@ -629,6 +665,8 @@ const CertificatesPage = () => {
             </motion.div>
           )}
         </AnimatePresence>
+
+        <CertificatePreparing state={prep} onCancel={cancelDownload} />
       </PageContainer>
     </div>
   )
