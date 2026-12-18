@@ -80,8 +80,10 @@ export const authAPI = {
 
 // ============ SKILL GAP APIs ============
 export const skillGapAPI = {
-  analyze: (formData) => api.post('/skill-gap/analyze', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' }
+  // `config` is optional (e.g. { onUploadProgress }) — endpoint and payload are unchanged.
+  analyze: (formData, config = {}) => api.post('/skill-gap/analyze', formData, {
+    ...config,
+    headers: { 'Content-Type': 'multipart/form-data', ...(config.headers || {}) },
   }),
 }
 

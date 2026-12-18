@@ -213,7 +213,18 @@ const RoadmapDetailPage = () => {
                         {isLocked ? (
                           <Lock className="text-[var(--text-muted)]" size={22} />
                         ) : isCompleted ? (
-                          <CheckCircle className="text-[var(--brand-green)]" size={22} />
+                          <motion.span
+                            className="inline-flex"
+                            initial={{ scale: 0.6, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            transition={{ type: 'spring', stiffness: 300, damping: 18 }}
+                          >
+                            <CheckCircle className="text-[var(--brand-green)]" size={22} />
+                          </motion.span>
+                        ) : isInProgress ? (
+                          <span className="ns-milestone-active" aria-label="In progress">
+                            <Circle className="text-[var(--brand-blue)]" size={22} />
+                          </span>
                         ) : (
                           <Circle className="text-[var(--brand-blue)]" size={22} />
                         )}

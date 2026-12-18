@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { LogOut, User, Pencil, Trophy, Map, BarChart3, Award, Home, Menu, X, FileText, BookOpen } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import useAuthStore from '../store/authStore'
 import ThemeToggle from './ThemeToggle'
 
@@ -49,12 +49,20 @@ const Navbar = () => {
                 <Link
                   key={to}
                   to={to}
-                  className={`px-4 py-2 text-sm font-semibold rounded-full transition-colors ${
+                  className={`relative isolate px-4 py-2 text-sm font-semibold rounded-full transition-colors ${
                     isActiveLink(to)
-                      ? 'bg-[var(--surface-strong)] text-[var(--text-primary)]'
+                      ? 'text-[var(--text-primary)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-elevated)]'
                   }`}
                 >
+                  {isActiveLink(to) ? (
+                    <motion.span
+                      layoutId="navbar-active-pill"
+                      className="absolute inset-0 -z-10 rounded-full bg-[var(--surface-strong)]"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      aria-hidden="true"
+                    />
+                  ) : null}
                   {label}
                 </Link>
               ))}
@@ -93,8 +101,9 @@ const Navbar = () => {
           </div>
         </div>
 
+        <AnimatePresence>
         {isMenuOpen && (
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-2xl border border-[var(--border-soft)] bg-[var(--surface-elevated)] p-4 shadow-xl lg:hidden">
+          <motion.div key="mobile-menu" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }} className="mt-4 rounded-2xl border border-[var(--border-soft)] bg-[var(--surface-elevated)] p-4 shadow-xl lg:hidden">
             <div className="mb-4 flex items-center justify-between rounded-xl bg-[var(--surface-strong)] p-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-[var(--brand-blue)]/10 text-[var(--brand-blue)] flex items-center justify-center">
@@ -150,6 +159,7 @@ const Navbar = () => {
             </div>
           </motion.div>
         )}
+        </AnimatePresence>
       </div>
     </motion.nav>
   )

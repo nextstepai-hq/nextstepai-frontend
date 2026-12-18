@@ -1,10 +1,13 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Upload, Briefcase, Sparkles, AlertCircle, ArrowRight, FileCheck, Target, CheckCircle2, TrendingUp, Trophy, ChevronLeft, ChevronRight } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { skillGapAPI, skillAssessmentAPI, roadmapAPI } from '../services/api'
-import { LoadingScreen, PageContainer, PageIntro, SectionCard } from '../components/AppShell'
+import { PageContainer, PageIntro, SectionCard } from '../components/AppShell'
+import ResumeScanner from '../components/ResumeScanner'
+import RoadmapGenerationExperience from '../components/RoadmapGenerationExperience'
+import AnimatedNumber from '../components/AnimatedNumber'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import { useLearningLanguage } from '../components/LanguageProvider'
@@ -22,8 +25,17 @@ const staggerContainer = {
   }
 }
 
+// Existing brand tokens, used for the interview-priority breakdown.
+const PRIORITY_LEVELS = [
+  { level: 'Critical', color: 'var(--brand-orange)' },
+  { level: 'High', color: 'var(--brand-lilac)' },
+  { level: 'Medium', color: 'var(--brand-blue)' },
+  { level: 'Helpful', color: 'var(--brand-green)' },
+]
+
 const AnalyzePage = () => {
   const { language } = useLearningLanguage()
+  const reduceMotion = useReducedMotion()
   const [searchParams] = useSearchParams()
   const careerStage = searchParams.get('career_stage')
 
@@ -49,7 +61,14 @@ const AnalyzePage = () => {
   const [submittingAssessment, setSubmittingAssessment] = useState(false)
   const [assessmentQuestionIndex, setAssessmentQuestionIndex] = useState(0)
   const [addingWeakSkillsToRoadmap, setAddingWeakSkillsToRoadmap] = useState(false)
+  // Resume scanner: { phase, progress, startedAt, failedDuringUpload, error, result }
+  const [scan, setScan] = useState(null)
+  // Roadmap generation overlay: { status, startedAt, error, roadmapId, payload }
+  const [roadmapGen, setRoadmapGen] = useState(null)
+  const lastRoadmapRequest = useRef(null)
   const navigate = useNavigate()
+
+  const scrollToTop = () => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
 
   const handleFileChange = (event) => {
     const file = event.target.files[0]
@@ -60,15 +79,15 @@ const AnalyzePage = () => {
     }
   }
 
-  const handleAnalyze = async (event) => {
-    event.preventDefault()
-
+  const runAnalysis = async () => {
     if (!resume) {
       toast.error('Please upload your resume')
       return
     }
 
     setAnalyzing(true)
+    setScan({ phase: 'uploading', progress: 0, startedAt: Date.now(), failedDuringUpload: false, error: null, result: null })
+    scrollToTop()
 
     try {
       const formData = new FormData()
@@ -79,40 +98,91 @@ const AnalyzePage = () => {
       formData.append('industry', industry)
       formData.append('experience_level', experienceLevel)
 
-      const { data } = await skillGapAPI.analyze(formData)
+      const { data } = await skillGapAPI.analyze(formData, {
+        // Real upload progress from the browser; once every byte is sent the
+        // server-side steps take over (they report no progress of their own).
+        onUploadProgress: (event) => {
+          if (!event.total) return
+          const progress = Math.min(100, Math.round((event.loaded / event.total) * 100))
+          setScan((current) => (current?.phase === 'uploading'
+            ? { ...current, progress, phase: progress >= 100 ? 'processing' : 'uploading' }
+            : current))
+        },
+      })
       setAnalysis(data)
       setIndustry(data.industry || industry)
       setExperienceLevel(data.experience_level || experienceLevel)
       setSelectedSkills(Array.isArray(data.current_skills) ? [...new Set(data.current_skills)].slice(0, 4) : [])
+      setScan((current) => (current ? { ...current, phase: 'complete', result: data } : current))
       toast.success('Analysis complete!')
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Analysis failed')
+      const message = error.response?.data?.message || 'Analysis failed'
+      setScan((current) => (current
+        ? { ...current, phase: 'error', error: message, failedDuringUpload: current.phase === 'uploading' && !error.response }
+        : current))
+      toast.error(message)
     } finally {
       setAnalyzing(false)
     }
   }
 
+  const handleAnalyze = (event) => {
+    event.preventDefault()
+    runAnalysis()
+  }
+
+  const handleScanContinue = () => {
+    setScan(null)
+    scrollToTop()
+  }
+
+  const handleScanEdit = () => setScan(null)
+
+  /**
+   * Shared by both roadmap buttons. Keeps the request so "Try again" re-sends
+   * exactly the same payload; the analysis on this page is untouched on failure.
+   */
+  const runRoadmapGeneration = async ({ payload, setBusy, successMessage, fallbackError }) => {
+    lastRoadmapRequest.current = { payload, setBusy, successMessage, fallbackError }
+    setBusy(true)
+    setRoadmapGen({ status: 'generating', startedAt: Date.now(), error: null, roadmapId: null, payload })
+
+    try {
+      const { data } = await roadmapAPI.generate(payload)
+      toast.success(successMessage)
+      setRoadmapGen((current) => (current ? { ...current, status: 'success', roadmapId: data.id } : current))
+    } catch (error) {
+      const message = error.response?.data?.message || fallbackError
+      toast.error(message)
+      setRoadmapGen((current) => (current ? { ...current, status: 'error', error: message } : current))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleRoadmapRetry = () => {
+    if (lastRoadmapRequest.current) runRoadmapGeneration(lastRoadmapRequest.current)
+  }
+
+  const handleRoadmapComplete = () => {
+    if (roadmapGen?.roadmapId) navigate(`/roadmap/${roadmapGen.roadmapId}`)
+  }
+
   const handleGenerateRoadmap = async () => {
     if (!analysis) return
 
-    setGenerating(true)
-
-    try {
-      const { data } = await roadmapAPI.generate({
+    await runRoadmapGeneration({
+      payload: {
         target_role: targetRole,
         job_description: jobDescription,
         skill_gaps: analysis.skill_gaps,
         current_skills: analysis.current_skills,
         language: language.queryLabel,
-      })
-
-      toast.success('Roadmap generated!')
-      navigate(`/roadmap/${data.id}`)
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to generate roadmap')
-    } finally {
-      setGenerating(false)
-    }
+      },
+      setBusy: setGenerating,
+      successMessage: 'Roadmap generated!',
+      fallbackError: 'Failed to generate roadmap',
+    })
   }
 
   const handleToggleAssessmentSkill = (skill) => {
@@ -184,9 +254,8 @@ const AnalyzePage = () => {
       return
     }
 
-    setAddingWeakSkillsToRoadmap(true)
-    try {
-      const { data } = await roadmapAPI.generate({
+    await runRoadmapGeneration({
+      payload: {
         target_role: targetRole,
         job_description: [
           jobDescription,
@@ -196,14 +265,11 @@ const AnalyzePage = () => {
         skill_gaps: combinedGaps,
         current_skills: currentSkills.filter((skill) => !belowProfessionalSkills.includes(skill)),
         language: language.queryLabel,
-      })
-      toast.success('Your improvement roadmap is ready')
-      navigate(`/roadmap/${data.id}`)
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Could not build your improvement roadmap')
-    } finally {
-      setAddingWeakSkillsToRoadmap(false)
-    }
+      },
+      setBusy: setAddingWeakSkillsToRoadmap,
+      successMessage: 'Your improvement roadmap is ready',
+      fallbackError: 'Could not build your improvement roadmap',
+    })
   }
 
   const handleStartOver = () => {
@@ -224,8 +290,52 @@ const AnalyzePage = () => {
   const totalSkills = currentSkills.length + skillGaps.length
   const skillCoverage = totalSkills ? Math.round((currentSkills.length / totalSkills) * 100) : 0
   const assessmentQuestion = assessment?.questions?.[assessmentQuestionIndex]
-  if (analyzing && !analysis) {
-    return <LoadingScreen label="Analyzing your resume and role targets..." />
+  // Interview-priority breakdown of the gaps, only from importance data the analysis returned.
+  const gapPriorities = PRIORITY_LEVELS
+    .map((item) => ({
+      ...item,
+      count: skillGaps.filter((skill) => getSkillImportance(skill)?.interview_importance === item.level).length,
+    }))
+    .filter((item) => item.count > 0)
+  const prioritizedGapCount = gapPriorities.reduce((sum, item) => sum + item.count, 0)
+
+  const roadmapOverlay = (
+    <AnimatePresence>
+      {roadmapGen ? (
+        <RoadmapGenerationExperience
+          key="roadmap-generation"
+          status={roadmapGen.status}
+          startedAt={roadmapGen.startedAt}
+          error={roadmapGen.error}
+          targetRole={roadmapGen.payload?.target_role}
+          skillGaps={roadmapGen.payload?.skill_gaps}
+          currentSkillsCount={Array.isArray(roadmapGen.payload?.current_skills) ? roadmapGen.payload.current_skills.length : 0}
+          onRetry={handleRoadmapRetry}
+          onClose={() => setRoadmapGen(null)}
+          onComplete={handleRoadmapComplete}
+        />
+      ) : null}
+    </AnimatePresence>
+  )
+
+  if (scan) {
+    return (
+      <PageContainer narrow>
+        <ResumeScanner
+          phase={scan.phase}
+          fileName={resume?.name}
+          fileSize={resume?.size}
+          uploadProgress={scan.progress}
+          failedDuringUpload={scan.failedDuringUpload}
+          startedAt={scan.startedAt}
+          result={scan.result}
+          error={scan.error}
+          onRetry={runAnalysis}
+          onEdit={handleScanEdit}
+          onContinue={handleScanContinue}
+        />
+      </PageContainer>
+    )
   }
 
   return (
@@ -236,6 +346,8 @@ const AnalyzePage = () => {
         description={`Upload your resume, define your target role, and generate a customized roadmap for ${language.label}-based preparation.`}
         actions={<LanguageSwitcher />}
       />
+
+      {roadmapOverlay}
 
       {!analysis ? (
         <motion.form 
@@ -401,7 +513,7 @@ const AnalyzePage = () => {
                   aria-label={`${skillCoverage}% of the listed role skills were found in your resume`}
                 >
                   <div className="flex h-full w-full flex-col items-center justify-center rounded-full bg-[var(--surface-elevated)]">
-                    <span className="text-3xl font-extrabold">{skillCoverage}%</span>
+                    <AnimatedNumber value={skillCoverage} suffix="%" className="text-3xl font-extrabold" />
                     <span className="mt-1 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">skills matched</span>
                   </div>
                 </motion.div>
@@ -456,6 +568,35 @@ const AnalyzePage = () => {
                   <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-[var(--brand-orange)] flex items-center gap-2">
                     <TrendingUp size={16}/> Skills to build next
                   </h3>
+                  {prioritizedGapCount > 0 ? (
+                    <div className="mb-4">
+                      <p className="mb-2 text-xs font-semibold text-[var(--text-secondary)]">Interview priority of these skills</p>
+                      <div
+                        className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-[var(--surface-strong)]"
+                        role="img"
+                        aria-label={gapPriorities.map((item) => `${item.count} ${item.level}`).join(', ')}
+                      >
+                        {gapPriorities.map((item, index) => (
+                          <motion.span
+                            key={item.level}
+                            className="h-full origin-left"
+                            style={{ width: `${(item.count / prioritizedGapCount) * 100}%`, background: item.color }}
+                            initial={reduceMotion ? false : { scaleX: 0 }}
+                            animate={{ scaleX: 1 }}
+                            transition={{ duration: 0.6, delay: 0.2 + index * 0.12, ease: 'easeOut' }}
+                          />
+                        ))}
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-[var(--text-secondary)]">
+                        {gapPriorities.map((item) => (
+                          <span key={item.level} className="inline-flex items-center gap-1.5">
+                            <span className="h-2 w-2 rounded-full" style={{ background: item.color }} />
+                            {item.count} {item.level}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
                   <div className="grid gap-2">
                     {skillGaps.length ? skillGaps.map((skill, index) => (
                       <motion.span
@@ -478,6 +619,18 @@ const AnalyzePage = () => {
                             ? <span>Interview: {getSkillImportance(skill).interview_importance}</span>
                             : null}
                         </span>
+                        {Number.isFinite(Number(getSkillImportance(skill)?.market_usage_percent))
+                          && getSkillImportance(skill)?.market_usage_percent !== null ? (
+                          <span className="block h-1 basis-full overflow-hidden rounded-full bg-[var(--surface-strong)]" aria-hidden="true">
+                            <motion.span
+                              className="block h-full origin-left rounded-full bg-[var(--brand-orange)]"
+                              style={{ width: `${Math.max(0, Math.min(100, Number(getSkillImportance(skill).market_usage_percent)))}%` }}
+                              initial={reduceMotion ? false : { scaleX: 0 }}
+                              animate={{ scaleX: 1 }}
+                              transition={{ duration: 0.7, delay: 0.3 + index * 0.05, ease: 'easeOut' }}
+                            />
+                          </span>
+                        ) : null}
                       </motion.span>
                     )) : <p className="text-sm leading-6 text-[var(--text-secondary)]">No skill gaps were identified for this role. Keep practicing and check the recommendations below.</p>}
                   </div>

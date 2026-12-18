@@ -1,0 +1,723 @@
+/*
+ * NextStep AI — motion & loading experiences.
+ *
+ * Every colour here comes from the existing brand tokens in index.css.
+ * The *-rgb triplets mirror those hex values so we can apply alpha
+ * (Tailwind 3 cannot apply an opacity modifier to `var(--brand-*)`).
+ * Animations stick to transform / opacity wherever possible.
+ */
+
+:root {
+  --brand-blue-rgb: 74, 159, 228;
+  --brand-orange-rgb: 255, 122, 47;
+  --brand-green-rgb: 126, 173, 117;
+  --brand-lilac-rgb: 167, 133, 184;
+  --ns-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ns-shimmer: rgba(255, 255, 255, 0.55);
+}
+
+:root[data-theme='dark'] {
+  --ns-shimmer: rgba(232, 235, 245, 0.07);
+}
+
+/* ------------------------------------------------------------------ */
+/* Micro-interactions on the existing buttons                          */
+/* ------------------------------------------------------------------ */
+
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+  transition-duration: 90ms;
+}
+
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(var(--brand-blue-rgb), 0.3);
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  filter: saturate(0.8);
+  box-shadow: none;
+  transform: none;
+}
+
+.btn-primary,
+.btn-secondary {
+  transition-property: transform, box-shadow, filter, opacity, border-color, background-color;
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared tints (brand tokens with alpha)                              */
+/* ------------------------------------------------------------------ */
+
+.ns-tint-blue { background: rgba(var(--brand-blue-rgb), 0.12); color: var(--brand-blue); }
+.ns-tint-green { background: rgba(var(--brand-green-rgb), 0.16); color: var(--brand-green); }
+.ns-tint-orange { background: rgba(var(--brand-orange-rgb), 0.12); color: var(--brand-orange); }
+.ns-tint-lilac { background: rgba(var(--brand-lilac-rgb), 0.16); color: var(--brand-lilac); }
+
+/* ------------------------------------------------------------------ */
+/* Branded loading indicator (LoadingScreen)                           */
+/* ------------------------------------------------------------------ */
+
+.ns-loader {
+  position: relative;
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.ns-loader__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 3px solid transparent;
+  border-top-color: var(--brand-blue);
+  border-right-color: var(--brand-blue);
+  animation: ns-spin 0.9s linear infinite;
+}
+
+.ns-loader__ring--inner {
+  inset: 9px;
+  border-top-color: var(--brand-orange);
+  border-right-color: transparent;
+  border-left-color: var(--brand-orange);
+  animation-duration: 1.4s;
+  animation-direction: reverse;
+}
+
+.ns-loader__core {
+  position: absolute;
+  inset: 22px;
+  border-radius: 999px;
+  background: var(--brand-blue);
+  animation: ns-pulse-soft 1.6s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/* Skeletons                                                           */
+/* ------------------------------------------------------------------ */
+
+/* :where() keeps specificity at zero so Tailwind rounded-* utilities win. */
+:where(.ns-skeleton) {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--surface-strong);
+}
+
+.ns-skeleton::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--ns-shimmer), transparent);
+  animation: ns-shimmer 1.6s ease-in-out infinite;
+}
+
+.ns-skeleton--on-dark {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.ns-skeleton--on-dark::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Resume scanner                                                      */
+/* ------------------------------------------------------------------ */
+
+.ns-scanner {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .ns-scanner {
+    grid-template-columns: minmax(260px, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+  }
+}
+
+.ns-doc-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(var(--brand-blue-rgb), 0.12), transparent 65%),
+    var(--surface);
+  border: 1px solid var(--border-soft);
+  overflow: hidden;
+}
+
+.ns-doc {
+  position: relative;
+  width: min(100%, 300px);
+  aspect-ratio: 8.5 / 11;
+  padding: 9% 9% 7%;
+  border-radius: 0.9rem;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+  transition: border-color 400ms ease, box-shadow 400ms ease, opacity 300ms ease;
+}
+
+.ns-doc--complete {
+  border-color: rgba(var(--brand-green-rgb), 0.6);
+  box-shadow: 0 0 0 4px rgba(var(--brand-green-rgb), 0.14), var(--shadow-soft);
+}
+
+.ns-doc--error {
+  opacity: 0.65;
+}
+
+.ns-doc__line {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+}
+
+.ns-doc__section {
+  position: relative;
+  margin-top: 9%;
+}
+
+.ns-doc__section-title {
+  width: 34%;
+  height: 7px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  background: rgba(var(--brand-blue-rgb), 0.45);
+}
+
+.ns-doc__highlight {
+  position: absolute;
+  inset: -6px -8px;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(var(--brand-blue-rgb), 0.5);
+  background: rgba(var(--brand-blue-rgb), 0.08);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ns-scanning .ns-doc__highlight {
+  animation: ns-section-hit var(--ns-scan-duration, 3.2s) ease-out infinite;
+  animation-delay: calc(var(--ns-pos, 0) * var(--ns-scan-duration, 3.2s));
+}
+
+.ns-doc--complete .ns-doc__highlight {
+  opacity: 1;
+  border-color: rgba(var(--brand-green-rgb), 0.4);
+  background: rgba(var(--brand-green-rgb), 0.07);
+  transition: opacity 400ms ease;
+}
+
+/* Wrapper slides from above the page to its bottom edge; the bright
+   line rides on the wrapper's lower edge with a soft trail above it. */
+.ns-beam {
+  position: absolute;
+  inset: 0;
+  transform: translateY(-100%);
+  pointer-events: none;
+  animation: ns-beam-sweep var(--ns-scan-duration, 3.2s) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform;
+}
+
+.ns-beam::before {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 38%;
+  content: '';
+  background: linear-gradient(180deg, transparent, rgba(var(--brand-blue-rgb), 0.16));
+}
+
+.ns-beam::after {
+  position: absolute;
+  right: -10%;
+  bottom: 0;
+  left: -10%;
+  height: 2px;
+  content: '';
+  background: linear-gradient(90deg, transparent, var(--brand-blue) 20%, var(--brand-sky) 50%, var(--brand-blue) 80%, transparent);
+  box-shadow: 0 0 14px 2px rgba(var(--brand-blue-rgb), 0.55);
+}
+
+.ns-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: var(--brand-blue);
+  border-style: solid;
+  opacity: 0.7;
+}
+
+.ns-corner--tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; border-top-left-radius: 6px; }
+.ns-corner--tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; border-top-right-radius: 6px; }
+.ns-corner--bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; border-bottom-left-radius: 6px; }
+.ns-corner--br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; border-bottom-right-radius: 6px; }
+
+.ns-scanning .ns-corner {
+  animation: ns-pulse-soft 2.4s ease-in-out infinite;
+}
+
+.ns-particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--brand-blue);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ns-scanning .ns-particle {
+  animation: ns-particle-rise 3.6s ease-in-out infinite;
+}
+
+@media (max-width: 640px) {
+  .ns-particle { display: none; }
+}
+
+/* Stage list (shared by scanner and roadmap generator) */
+.ns-stage {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 1rem;
+  border: 1px solid transparent;
+  transition: background-color 300ms ease, border-color 300ms ease, opacity 300ms ease;
+}
+
+.ns-stage--pending { opacity: 0.55; }
+
+.ns-stage--active {
+  background: rgba(var(--brand-blue-rgb), 0.07);
+  border-color: rgba(var(--brand-blue-rgb), 0.22);
+}
+
+.ns-stage--done { opacity: 1; }
+
+.ns-stage--error {
+  background: rgba(239, 68, 68, 0.07);
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+.ns-stage__icon {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  color: var(--text-muted);
+  transition: background-color 300ms ease, color 300ms ease;
+}
+
+.ns-stage--active .ns-stage__icon {
+  background: rgba(var(--brand-blue-rgb), 0.16);
+  color: var(--brand-blue);
+}
+
+.ns-stage--active .ns-stage__icon::after {
+  position: absolute;
+  inset: -4px;
+  content: '';
+  border-radius: 999px;
+  border: 2px solid transparent;
+  border-top-color: var(--brand-blue);
+  animation: ns-spin 1.1s linear infinite;
+}
+
+.ns-stage--done .ns-stage__icon {
+  background: var(--brand-green);
+  color: #fff;
+}
+
+.ns-stage--error .ns-stage__icon {
+  background: rgba(239, 68, 68, 0.14);
+  color: rgb(239, 68, 68);
+}
+
+.ns-progress-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-strong);
+}
+
+.ns-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--brand-blue), var(--brand-sky));
+  transform-origin: left center;
+  transition: transform 300ms var(--ns-ease-out);
+}
+
+/* Honest "working, duration unknown" bar */
+.ns-progress-indeterminate {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-strong);
+}
+
+.ns-progress-indeterminate::after {
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  content: '';
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--brand-blue), transparent);
+  animation: ns-indeterminate 1.6s ease-in-out infinite;
+}
+
+.ns-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--brand-green-rgb), 0.3);
+  background: rgba(var(--brand-green-rgb), 0.14);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.ns-chip--gap {
+  border-color: rgba(var(--brand-orange-rgb), 0.3);
+  background: rgba(var(--brand-orange-rgb), 0.1);
+}
+
+/* ------------------------------------------------------------------ */
+/* Roadmap generation experience                                       */
+/* ------------------------------------------------------------------ */
+
+.ns-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 1.25rem 1rem;
+  background: rgba(19, 24, 31, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+@media (min-height: 760px) {
+  .ns-overlay { align-items: center; }
+}
+
+.ns-overlay__panel {
+  position: relative;
+  width: min(100%, 860px);
+  margin: auto 0;
+  padding: 1.5rem;
+  border-radius: 1.75rem;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .ns-overlay__panel { padding: 2rem 2.25rem; }
+}
+
+.ns-overlay__panel::before {
+  position: absolute;
+  top: -40%;
+  right: -20%;
+  width: 60%;
+  aspect-ratio: 1;
+  content: '';
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--brand-blue-rgb), 0.16), transparent 70%);
+  pointer-events: none;
+}
+
+.ns-path-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 600 / 220;
+  margin-top: 0.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.ns-path-stage svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ns-path-base {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 9;
+}
+
+.ns-path-comet {
+  fill: none;
+  stroke: url(#ns-path-gradient);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.14 0.86;
+  stroke-dashoffset: 0.14;
+  filter: drop-shadow(0 0 6px rgba(var(--brand-blue-rgb), 0.6));
+  animation: ns-comet 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.ns-path-progress {
+  fill: none;
+  stroke: url(#ns-path-gradient);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+
+.ns-path--success .ns-path-progress {
+  animation: ns-path-draw 1s var(--ns-ease-out) forwards;
+}
+
+.ns-node-ring {
+  fill: none;
+  stroke: var(--brand-blue);
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ns-path--generating .ns-node-ring {
+  animation: ns-node-ping 3.6s ease-out infinite;
+  animation-delay: calc(var(--ns-pos, 0) * 3.6s);
+}
+
+.ns-node-dot {
+  fill: var(--surface-elevated);
+  stroke: var(--brand-blue);
+  stroke-width: 3;
+  transition: fill 300ms ease, stroke 300ms ease;
+}
+
+.ns-path--success .ns-node-dot {
+  fill: var(--brand-green);
+  stroke: var(--brand-green);
+  transition-delay: calc(var(--ns-pos, 0) * 0.8s);
+}
+
+.ns-path--error .ns-node-dot {
+  stroke: var(--border-strong);
+}
+
+.ns-destination-glow {
+  fill: rgba(var(--brand-orange-rgb), 0.22);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ns-glow 2.4s ease-in-out infinite;
+}
+
+.ns-path--success .ns-destination-glow {
+  fill: rgba(var(--brand-green-rgb), 0.3);
+  animation: ns-glow-burst 1.2s var(--ns-ease-out) 0.8s both;
+}
+
+.ns-path--error .ns-destination-glow {
+  animation: none;
+  opacity: 0.3;
+}
+
+.ns-destination-core {
+  fill: var(--brand-orange);
+  transition: fill 300ms ease 0.8s;
+}
+
+.ns-path--success .ns-destination-core {
+  fill: var(--brand-green);
+}
+
+.ns-path-label {
+  position: absolute;
+  max-width: 9.5rem;
+  transform: translate(-50%, 0);
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-secondary);
+  pointer-events: none;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.4rem;
+  background: var(--surface-elevated);
+}
+
+.ns-path-label--start {
+  transform: none;
+  text-align: left;
+}
+
+.ns-path-label--destination {
+  transform: none;
+  text-align: right;
+  color: var(--text-primary);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 639px) {
+  .ns-path-label--milestone { display: none; }
+  .ns-path-label { max-width: 6.5rem; font-size: 0.66rem; }
+  .ns-path-label--destination { margin-top: 0.6rem; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Roadmap milestone & nav micro-interactions                          */
+/* ------------------------------------------------------------------ */
+
+.ns-milestone-active {
+  position: relative;
+  display: inline-flex;
+}
+
+.ns-milestone-active::after {
+  position: absolute;
+  inset: -3px;
+  content: '';
+  border-radius: 999px;
+  border: 2px solid var(--brand-blue);
+  opacity: 0;
+  animation: ns-node-ping 2.4s ease-out infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/* Keyframes                                                           */
+/* ------------------------------------------------------------------ */
+
+@keyframes ns-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ns-pulse-soft {
+  0%, 100% { opacity: 0.45; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes ns-shimmer {
+  100% { transform: translateX(100%); }
+}
+
+@keyframes ns-beam-sweep {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes ns-section-hit {
+  0% { opacity: 0; }
+  5% { opacity: 1; }
+  28% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+@keyframes ns-particle-rise {
+  0% { opacity: 0; transform: translateY(12px) scale(0.6); }
+  30% { opacity: 0.8; }
+  100% { opacity: 0; transform: translateY(-40px) scale(1); }
+}
+
+@keyframes ns-indeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+
+@keyframes ns-comet {
+  0% { stroke-dashoffset: 0.14; opacity: 0; }
+  8% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { stroke-dashoffset: -0.86; opacity: 0; }
+}
+
+@keyframes ns-path-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes ns-node-ping {
+  0% { opacity: 0.8; transform: scale(1); }
+  35% { opacity: 0; transform: scale(2.2); }
+  100% { opacity: 0; transform: scale(2.2); }
+}
+
+@keyframes ns-glow {
+  0%, 100% { opacity: 0.55; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+@keyframes ns-glow-burst {
+  0% { opacity: 0.4; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.5); }
+  100% { opacity: 0.85; transform: scale(1.2); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion: keep state changes, drop continuous motion          */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .ns-loader__ring,
+  .ns-loader__core,
+  .ns-skeleton::after,
+  .ns-beam,
+  .ns-particle,
+  .ns-scanning .ns-corner,
+  .ns-scanning .ns-doc__highlight,
+  .ns-stage--active .ns-stage__icon::after,
+  .ns-progress-indeterminate::after,
+  .ns-path-comet,
+  .ns-node-ring,
+  .ns-destination-glow,
+  .ns-milestone-active::after {
+    animation: none !important;
+  }
+
+  .ns-beam,
+  .ns-particle,
+  .ns-path-comet,
+  .ns-node-ring {
+    display: none;
+  }
+
+  .ns-progress-indeterminate::after {
+    width: 100%;
+    opacity: 0.5;
+  }
+
+  .ns-loader__ring { border-left-color: var(--brand-blue); border-bottom-color: rgba(var(--brand-blue-rgb), 0.25); }
+
+  .ns-path--success .ns-path-progress {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .ns-path--success .ns-node-dot,
+  .ns-destination-core {
+    transition-delay: 0s;
+  }
+}

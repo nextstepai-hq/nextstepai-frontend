@@ -5,7 +5,9 @@ import { Map, Zap, Calendar, ArrowRight, Sparkles, Compass, Play, Bell, HelpCirc
 import toast from 'react-hot-toast'
 import useAuthStore from '../store/authStore'
 import { announcementsAPI, gamificationAPI, roadmapAPI } from '../services/api'
-import { EmptyState, LoadingScreen, PageContainer } from '../components/AppShell'
+import { EmptyState, PageContainer } from '../components/AppShell'
+import { AnnouncementsSkeleton, DashboardSkeleton } from '../components/Skeleton'
+import AnimatedNumber from '../components/AnimatedNumber'
 import AdaptiveImage from '../components/AdaptiveImage'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import { useLearningLanguage } from '../components/LanguageProvider'
@@ -41,6 +43,7 @@ const DashboardPage = () => {
   const [stats, setStats] = useState(null)
   const [roadmaps, setRoadmaps] = useState([])
   const [announcements, setAnnouncements] = useState([])
+  const [announcementsLoading, setAnnouncementsLoading] = useState(true)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -76,6 +79,7 @@ const DashboardPage = () => {
     announcementsAPI.getAll()
       .then((response) => setAnnouncements(response.data.data || []))
       .catch(() => toast.error('Failed to load announcements'))
+      .finally(() => setAnnouncementsLoading(false))
   }, [])
 
   const primaryNextAction = useMemo(() => {
@@ -86,7 +90,11 @@ const DashboardPage = () => {
   }, [roadmaps])
 
   if (loading) {
-    return <LoadingScreen label="Loading your dashboard..." />
+    return (
+      <PageContainer>
+        <DashboardSkeleton />
+      </PageContainer>
+    )
   }
 
   return (
@@ -137,12 +145,12 @@ const DashboardPage = () => {
               <div className="grid grid-cols-2 gap-3 w-full md:w-auto mt-6 md:mt-0">
               <div className="flex flex-col items-center justify-center rounded-2xl border border-white/20 bg-black/35 p-4 shadow-lg backdrop-blur-md transition-transform hover:scale-105">
                 <Zap className="text-[var(--brand-orange)] mb-2" size={24} />
-                <span className="text-2xl font-black">{stats?.xp || 0}</span>
+                <AnimatedNumber value={stats?.xp || 0} className="text-2xl font-black" />
                 <span className="text-xs font-semibold text-white/70 uppercase tracking-wider">Total XP</span>
               </div>
               <div className="flex flex-col items-center justify-center rounded-2xl border border-white/20 bg-black/35 p-4 shadow-lg backdrop-blur-md transition-transform hover:scale-105">
                 <Calendar className="text-[var(--brand-lilac)] mb-2" size={24} />
-                <span className="text-2xl font-black">{stats?.streak || 0}</span>
+                <AnimatedNumber value={stats?.streak || 0} duration={0.6} className="text-2xl font-black" />
                 <span className="text-xs font-semibold text-white/70 uppercase tracking-wider">Day Streak</span>
               </div>
               </div>
@@ -158,7 +166,9 @@ const DashboardPage = () => {
               <p className="text-sm text-[var(--text-secondary)]">Updates from the NextStep AI team.</p>
             </div>
           </div>
-          {announcements.length ? (
+          {announcementsLoading ? (
+            <AnnouncementsSkeleton rows={1} />
+          ) : announcements.length ? (
             <ul className="divide-y divide-[var(--border-soft)]">
               {announcements.map((announcement) => (
                 <li key={announcement._id || announcement.id} className="py-4 first:pt-0 last:pb-0">

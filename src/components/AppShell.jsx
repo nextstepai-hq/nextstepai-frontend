@@ -75,9 +75,13 @@ export const EmptyState = ({ icon: Icon, title, description, action }) => (
 )
 
 export const LoadingScreen = ({ label = 'Loading content...' }) => (
-  <div className="flex min-h-[70vh] items-center justify-center px-4">
-    <div className="text-center">
-      <div className="mx-auto h-14 w-14 animate-spin rounded-full border-4 border-[var(--brand-blue)] border-t-transparent" />
+  <div className="flex min-h-[70vh] items-center justify-center px-4" role="status" aria-live="polite">
+    <div className="text-center animate-fade-in">
+      <div className="ns-loader mx-auto" aria-hidden="true">
+        <span className="ns-loader__ring" />
+        <span className="ns-loader__ring ns-loader__ring--inner" />
+        <span className="ns-loader__core" />
+      </div>
       <p className="mt-4 text-sm font-semibold text-[var(--text-secondary)]">{label}</p>
     </div>
   </div>
