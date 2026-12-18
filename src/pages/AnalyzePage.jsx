@@ -472,15 +472,19 @@ const AnalyzePage = () => {
           <motion.div variants={fadeUp}>
             <SectionCard>
               <div className="mb-4 flex items-center justify-between">
-                <label className="block text-lg font-bold">Job Description <span className="text-xs font-normal text-[var(--text-muted)]">(Optional but recommended)</span></label>
+                <label htmlFor="job-description" className="block text-lg font-bold">Job Description <span className="text-xs font-normal text-[var(--text-muted)]">(Optional)</span></label>
               </div>
               <textarea
+                id="job-description"
                 data-tour="analyze-description"
                 value={jobDescription}
                 onChange={(event) => setJobDescription(event.target.value)}
                 className="input-field min-h-[160px] resize-none bg-[var(--surface)]"
-                placeholder="Paste the target job description here. This helps our AI provide much more accurate skill gap analysis..."
+                placeholder="Paste a job description here for a more targeted analysis, or leave it empty..."
               />
+              <p className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">
+                Leave this empty to analyze your resume against the standard requirements for your target role.
+              </p>
             </SectionCard>
           </motion.div>
 
