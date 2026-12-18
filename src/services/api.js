@@ -233,3 +233,106 @@ export const resumeAPI = {
 }
 
 export default api
+
+// ============ CAREER COPILOT APIs ============
+export const copilotAPI = {
+  getSummary: () => api.get('/ai/summary'),
+  getConversations: (params) => api.get('/ai/conversations', { params }),
+  getConversation: (id) => api.get(`/ai/conversations/${id}`),
+  deleteConversation: (id) => api.delete(`/ai/conversations/${id}`),
+  // Non-streaming fallback: the complete reply as JSON.
+  chat: (data, config = {}) => api.post('/ai/chat', data, config),
+}
+
+/** Error raised by streamCopilotReply; `retryable` mirrors the server's flag. */
+export class CopilotError extends Error {
+  constructor(message, { status = 0, code = '', retryable = true } = {}) {
+    super(message)
+    this.status = status
+    this.code = code
+    this.retryable = retryable
+  }
+}
+
+/**
+ * Stream a Career Copilot reply over server-sent events.
+ * axios cannot read a response body incrementally in the browser, so this uses
+ * fetch with the same bearer token. On 401 it lets the axios interceptor
+ * refresh the session (via /auth/me), then retries once.
+ *
+ * Calls onEvent({ type: 'status' | 'delta', ... }) as events arrive and
+ * resolves with the final "done" payload.
+ */
+export async function streamCopilotReply({ message, conversationId, signal, onEvent }, attempt = 0) {
+  if (typeof ReadableStream === 'undefined' || typeof TextDecoder === 'undefined') {
+    const { data } = await copilotAPI.chat({ message, conversation_id: conversationId || undefined }, { signal })
+    return data
+  }
+
+  const token = localStorage.getItem('accessToken')
+  const response = await fetch(`${API_BASE_URL}/ai/chat/stream`, {
+    method: 'POST',
+    signal,
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json, text/event-stream',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ message, conversation_id: conversationId || undefined }),
+  })
+
+  if (response.status === 401 && attempt === 0) {
+    await authAPI.getMe() // refreshes the access token, or redirects to login
+    return streamCopilotReply({ message, conversationId, signal, onEvent }, 1)
+  }
+
+  const contentType = response.headers.get('content-type') || ''
+  if (!response.ok || !contentType.includes('text/event-stream') || !response.body) {
+    let body = {}
+    try { body = await response.json() } catch { /* not JSON */ }
+    const firstError = body.errors ? Object.values(body.errors)[0]?.[0] : null
+    throw new CopilotError(firstError || body.message || `Request failed (${response.status})`, {
+      status: response.status,
+      code: body.code,
+      retryable: body.retryable ?? response.status >= 500,
+    })
+  }
+
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let result = null
+
+  const handleBlock = (block) => {
+    let event = 'message'
+    const dataLines = []
+    for (const line of block.split('\n')) {
+      if (line.startsWith('event:')) event = line.slice(6).trim()
+      else if (line.startsWith('data:')) dataLines.push(line.slice(5).trimStart())
+    }
+    if (!dataLines.length) return
+    let data
+    try { data = JSON.parse(dataLines.join('\n')) } catch { return }
+    if (event === 'delta') onEvent?.({ type: 'delta', text: data.text || '' })
+    else if (event === 'status') onEvent?.({ type: 'status', stage: data.stage })
+    else if (event === 'done') result = data
+    else if (event === 'error') throw new CopilotError(data.message || 'The copilot could not answer.', { code: data.code, retryable: data.retryable !== false })
+  }
+
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n')
+    let index
+    while ((index = buffer.indexOf('\n\n')) !== -1) {
+      handleBlock(buffer.slice(0, index))
+      buffer = buffer.slice(index + 2)
+    }
+  }
+  if (buffer.trim()) handleBlock(buffer)
+
+  if (!result) {
+    throw new CopilotError('The connection closed before the reply finished. Please try again.', { code: 'stream_incomplete', retryable: true })
+  }
+  return result
+}

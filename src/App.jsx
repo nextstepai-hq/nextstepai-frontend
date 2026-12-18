@@ -23,6 +23,7 @@ import CertificatesPage from './pages/CertificatesPage'
 import LeaderboardPage from './pages/LeaderboardPage'
 import ProfilePage from './pages/ProfilePage'
 import AdminDashboard from './pages/AdminDashboard'
+import CopilotPage from './pages/CopilotPage'
 import GoogleCallbackPage from './pages/GoogleCallbackPage'
 import CertificateVerifyPage from './pages/CertificateVerifyPage'
 import ContactPage from './pages/ContactPage'
@@ -91,6 +92,7 @@ function AppContent() {
           <Route element={<><Navbar /><ProtectedRoute /></>}>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/analyze" element={<AnalyzePage />} />
+            <Route path="/copilot" element={<CopilotPage />} />
             <Route path="/roadmaps" element={<RoadmapsPage />} />
             <Route path="/roadmap/:id" element={<RoadmapDetailPage />} />
             <Route path="/progress" element={<ProgressPage />} />
