@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { LogOut, User, Pencil, Trophy, Map, BarChart3, Award, Home, Menu, X, FileText, BookOpen, Sparkles } from 'lucide-react'
+import { LogOut, User, Pencil, Trophy, Map, BarChart3, Award, Home, Menu, X, FileText, BookOpen } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 import useAuthStore from '../store/authStore'
 import ThemeToggle from './ThemeToggle'
@@ -14,7 +14,6 @@ const Navbar = () => {
   const navLinks = useMemo(
     () => [
       { to: '/dashboard', label: 'Dashboard', icon: Home },
-      { to: '/copilot', label: 'Copilot', icon: Sparkles },
       { to: '/courses', label: 'Courses', icon: BookOpen },
       { to: '/roadmaps', label: 'Roadmaps', icon: Map },
       { to: '/progress', label: 'Progress', icon: BarChart3 },

@@ -24,6 +24,7 @@ import LeaderboardPage from './pages/LeaderboardPage'
 import ProfilePage from './pages/ProfilePage'
 import AdminDashboard from './pages/AdminDashboard'
 import CopilotPage from './pages/CopilotPage'
+import StudyHelperLauncher from './components/copilot/StudyHelperLauncher'
 import GoogleCallbackPage from './pages/GoogleCallbackPage'
 import CertificateVerifyPage from './pages/CertificateVerifyPage'
 import ContactPage from './pages/ContactPage'
@@ -89,7 +90,7 @@ function AppContent() {
           <Route path="/terms" element={<TermsPage />} />
 
           {/* Protected Routes */}
-          <Route element={<><Navbar /><ProtectedRoute /></>}>
+          <Route element={<><Navbar /><ProtectedRoute /><StudyHelperLauncher /></>}>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/analyze" element={<AnalyzePage />} />
             <Route path="/copilot" element={<CopilotPage />} />

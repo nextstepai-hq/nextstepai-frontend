@@ -137,10 +137,10 @@ export const buildSuggestions = (learner) => {
   ]
 }
 
-export const Welcome = ({ learner, configured, onPick, disabled }) => {
+export const Welcome = ({ learner, configured, onPick, disabled, compact = false }) => {
   const reduceMotion = useReducedMotion()
   const name = learner?.first_name
-  const suggestions = buildSuggestions(learner)
+  const suggestions = compact ? buildSuggestions(learner).slice(0, 4) : buildSuggestions(learner)
   const facts = [
     learner?.career_goal ? { icon: Target, label: 'Goal', value: learner.career_goal } : null,
     learner?.roadmap_progress_percent != null ? { icon: TrendingUp, label: 'Roadmap', value: `${learner.roadmap_progress_percent}% complete` } : null,
@@ -148,14 +148,14 @@ export const Welcome = ({ learner, configured, onPick, disabled }) => {
   ].filter(Boolean)
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col items-center px-1 py-6 text-center sm:py-10">
+    <div className={`mx-auto flex w-full max-w-3xl flex-col items-center px-1 text-center ${compact ? 'py-3' : 'py-6 sm:py-10'}`}>
       <motion.div initial={reduceMotion ? false : { scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 18 }}>
-        <CopilotAvatar size="lg" active />
+        <CopilotAvatar size={compact ? undefined : 'lg'} active />
       </motion.div>
-      <motion.h2 initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }} className="mt-5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+      <motion.h2 initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }} className={`mt-4 font-extrabold tracking-tight ${compact ? 'text-xl' : 'text-2xl sm:text-3xl'}`}>
         {name ? `Hi ${name}, I'm your Career Copilot` : "Hi! I'm your NextStep AI Career Copilot"}
       </motion.h2>
-      <motion.p initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.14 }} className="mt-2 max-w-xl text-[var(--text-secondary)]">
+      <motion.p initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.14 }} className={`mt-2 max-w-xl text-[var(--text-secondary)] ${compact ? 'text-sm' : ''}`}>
         {learner?.career_goal
           ? `I'm here to help you learn, close your skill gaps, and move closer to becoming a ${learner.career_goal}.`
           : "I'm here to help you learn, improve your skills, and move closer to your career goals."}
@@ -188,7 +188,7 @@ export const Welcome = ({ learner, configured, onPick, disabled }) => {
         </div>
       ) : null}
 
-      <div className="mt-7 grid w-full gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className={`grid w-full gap-3 ${compact ? 'mt-5 grid-cols-1 min-[380px]:grid-cols-2 copilot-suggestions--compact' : 'mt-7 sm:grid-cols-2 lg:grid-cols-3'}`}>
         {suggestions.map((item, index) => (
           <motion.button
             key={item.label}
