@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Design Systems in Figma course cover">
+  <defs>
+    <linearGradient id="bg" gradientTransform="rotate(51 .5 .5)"><stop offset="0" stop-color="#f59f75"/><stop offset="1" stop-color="#a785b8"/></linearGradient>
+    <radialGradient id="glow" cx="0.75" cy="0.45" r="0.6"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#0b1424" flood-opacity=".28"/></filter>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#glow)"/>
+  <circle cx="377" cy="407" r="64" fill="#fff" opacity="0.12"/><circle cx="464" cy="175" r="193" fill="#fff" opacity="0.07"/><circle cx="186" cy="270" r="143" fill="#fff" opacity="0.09"/>
+  <g fill="#fff" opacity=".3"><circle cx="90" cy="40" r="2.4"/><circle cx="108" cy="40" r="2.4"/><circle cx="126" cy="40" r="2.4"/><circle cx="144" cy="40" r="2.4"/><circle cx="162" cy="40" r="2.4"/><circle cx="180" cy="40" r="2.4"/><circle cx="90" cy="58" r="2.4"/><circle cx="108" cy="58" r="2.4"/><circle cx="126" cy="58" r="2.4"/><circle cx="144" cy="58" r="2.4"/><circle cx="162" cy="58" r="2.4"/><circle cx="180" cy="58" r="2.4"/><circle cx="90" cy="76" r="2.4"/><circle cx="108" cy="76" r="2.4"/><circle cx="126" cy="76" r="2.4"/><circle cx="144" cy="76" r="2.4"/><circle cx="162" cy="76" r="2.4"/><circle cx="180" cy="76" r="2.4"/><circle cx="90" cy="94" r="2.4"/><circle cx="108" cy="94" r="2.4"/><circle cx="126" cy="94" r="2.4"/><circle cx="144" cy="94" r="2.4"/><circle cx="162" cy="94" r="2.4"/><circle cx="180" cy="94" r="2.4"/><circle cx="90" cy="112" r="2.4"/><circle cx="108" cy="112" r="2.4"/><circle cx="126" cy="112" r="2.4"/><circle cx="144" cy="112" r="2.4"/><circle cx="162" cy="112" r="2.4"/><circle cx="180" cy="112" r="2.4"/></g>
+  <g transform="translate(422 112) rotate(3.1 150 100)" filter="url(#sh)">
+    <rect x="0" y="0" width="300" height="200" rx="18" fill="#fff"/>
+    <circle cx="90" cy="100" r="52" fill="#f59f75" opacity=".85"/>
+    <rect x="130" y="56" width="92" height="92" rx="16" fill="#7ead75" opacity=".9" transform="rotate(12 176 102)"/>
+    <path d="M230 150 L262 60 L280 150 Z" fill="#f59f75" opacity=".45"/>
+    <path d="M40 176 C 100 120, 180 200, 262 150" fill="none" stroke="#7ead75" stroke-width="4" stroke-dasharray="6 8"/>
+    <rect x="36" y="168" width="14" height="14" rx="3" fill="#fff" stroke="#f59f75" stroke-width="3"/><rect x="255" y="143" width="14" height="14" rx="3" fill="#fff" stroke="#f59f75" stroke-width="3"/></g>
+  
+    <g transform="translate(70 328) rotate(-2.3)">
+      <rect width="195" height="64" rx="18" fill="#fff" opacity=".96"/>
+      <circle cx="30" cy="32" r="11" fill="#7ead75"/>
+      <text x="52" y="43" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="30" font-weight="800" fill="#f59f75">Figma</text>
+    </g>
+  <path transform="translate(90 98) scale(1.2)" d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3 Z" fill="#fff"/>
+  <path transform="translate(340 400) scale(0.8)" d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3 Z" fill="#7ead75"/>
+  <g transform="translate(50 400)"><rect x="0" y="0" width="14" height="14" rx="4" fill="#fff" opacity="0.95"/><rect x="20" y="0" width="14" height="14" rx="4" fill="#fff" opacity="0.95"/><rect x="40" y="0" width="14" height="14" rx="4" fill="#fff" opacity="0.3"/></g>
+</svg>

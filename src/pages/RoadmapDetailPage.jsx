@@ -8,6 +8,8 @@ import practiceTaskService from '../services/practiceTaskService'
 import QuizModal from '../components/QuizModal'
 import { LoadingScreen, PageContainer, SectionCard } from '../components/AppShell'
 import RoleArt from '../components/art/RoleArt'
+import VideoRecommendation from '../components/roadmap/VideoRecommendation'
+import { videoMeta } from '../components/roadmap/videoFormat'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import { useLearningLanguage } from '../components/LanguageProvider'
@@ -397,6 +399,12 @@ const RoadmapDetailPage = () => {
 
                 {selectedVideo ? (
                   <div className="mt-5">
+                    {selectedVideo.recommended ? (
+                      <div className="video-ribbon" role="note">
+                        <span className="video-ribbon__star" aria-hidden="true">★</span>
+                        <span><strong>Recommended for you</strong> · most trusted lesson for this skill{selectedVideo.recommendation?.compared_videos ? ` (out of ${selectedVideo.recommendation.compared_videos})` : ''}</span>
+                      </div>
+                    ) : null}
                     <div className="relative aspect-video w-full min-w-0 overflow-hidden rounded-[1.5rem] border border-[var(--border-soft)] bg-black">
                       <iframe
                         className="absolute inset-0 block h-full w-full border-0"
@@ -407,6 +415,12 @@ const RoadmapDetailPage = () => {
                       />
                     </div>
                     <h3 className="mt-4 text-sm font-bold leading-6">{selectedVideo.title}</h3>
+                    {selectedVideo.channel || videoMeta(selectedVideo) ? (
+                      <p className="mt-1 text-xs font-semibold text-[var(--text-muted)]">
+                        {[selectedVideo.channel, videoMeta(selectedVideo)].filter(Boolean).join(' · ')}
+                      </p>
+                    ) : null}
+                    <VideoRecommendation video={selectedVideo} />
 
                     {passedQuizzes.includes(selectedVideo.video_id) ? (
                       <div className="mt-4 rounded-[1.4rem] bg-[var(--brand-green)]/15 p-4 text-sm font-semibold text-[var(--text-primary)]">
@@ -429,7 +443,8 @@ const RoadmapDetailPage = () => {
                 ) : (
                   <div className="mt-5 rounded-[1.5rem] bg-[var(--surface)] p-6 text-center">
                     <RefreshCw size={28} className="mx-auto animate-spin text-[var(--brand-blue)]" />
-                    <p className="mt-4 text-sm font-semibold text-[var(--text-secondary)]">Searching for lessons...</p>
+                    <p className="mt-4 text-sm font-semibold text-[var(--text-secondary)]">Finding the most trusted lessons for this skill...</p>
+                    <p className="mt-1 text-xs text-[var(--text-muted)]">Comparing views, likes and what learners say in the comments.</p>
                   </div>
                 )}
 
@@ -449,7 +464,9 @@ const RoadmapDetailPage = () => {
                       >
                         <div className="mt-0.5">{isPassed ? <CheckCircle size={16} className="text-[var(--brand-green)]" /> : <Play size={16} className="text-[var(--text-muted)]" />}</div>
                         <div className="min-w-0 flex-1">
+                          {video.recommended ? <span className="video-toppick">Top pick</span> : null}
                           <p className="truncate text-sm font-semibold">{video.title}</p>
+                          {videoMeta(video) ? <p className="mt-1 truncate text-xs text-[var(--text-muted)]">{videoMeta(video)}</p> : null}
                           {isPassed ? <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--brand-green)]">Validated</p> : null}
                         </div>
                       </button>
