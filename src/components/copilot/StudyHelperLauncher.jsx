@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { GraduationCap, MessageCircle, X } from 'lucide-react'
@@ -79,7 +80,9 @@ const StudyHelperLauncher = () => {
     navigate(conversationId ? `/copilot?c=${conversationId}` : '/copilot')
   }
 
-  return (
+  // Rendered on <body>: the page content sits in its own stacking layer, so
+  // inside it the button and panel would slide under the footer on scroll.
+  return createPortal(
     <>
       {mounted ? (
         <motion.div
@@ -137,7 +140,8 @@ const StudyHelperLauncher = () => {
           ) : null}
         </motion.button>
       </div>
-    </>
+    </>,
+    document.body,
   )
 }
 
